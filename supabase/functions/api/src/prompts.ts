@@ -5,7 +5,7 @@
 import { COTSI_SKILL } from "./prompts.generated.ts";
 import type { JobPrefs, Prefs, Profile, RoleRec, Track } from "./types.ts";
 import type { SystemBlock } from "./claude.ts";
-import { findTopic, hasTopics, isCapstone, topicKey } from "./syllabus.ts";
+import { findTopic, isCapstone, topicKey } from "./syllabus.ts";
 
 const APP_ADAPTER = `
 

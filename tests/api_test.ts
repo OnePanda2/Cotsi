@@ -794,6 +794,17 @@ Deno.test("people who sign in without access join the early-access list, and the
   const job = await call("POST", "/job/profile", { pdfBase64: PDF, prefs: PREFS }, "dev:new");
   assert(job.status === 403 && job.json.code === "members_only", "AI stays locked");
 
+  // Added to COTSI_MEMBERS later: they leave the waiting list on their next visit.
+  {
+    const late = setup({ COTSI_MEMBERS: "tester@x.com", COTSI_ADMINS: "boss@x.com" });
+    await late.call("GET", "/me", undefined, "dev:later");
+    assert((await late.call("GET", "/admin/access", undefined, "dev:boss")).json.waiting.length === 1, "waiting at first");
+    late.deps.env.memberEmails.push("later@x.com");
+    const now = await late.call("GET", "/me", undefined, "dev:later");
+    assert(now.json.access.member === true, "member now");
+    assert((await late.call("GET", "/admin/access", undefined, "dev:boss")).json.waiting.length === 0, "gone from the waiting list");
+  }
+
   // Testers and admins never join the list.
   const tester = await call("GET", "/me", undefined, "dev:tester");
   assert(tester.json.access.member === true && tester.json.access.waitlist === null && count() === 1, "tester skips the list");

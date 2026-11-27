@@ -56,6 +56,7 @@ export function instructionsFor(id: string, rate = 1, lang?: Lang): string {
 
 export function cleanTtsText(input: unknown): string {
   return String(input ?? "")
+    // deno-lint-ignore no-control-regex -- strips control characters on purpose
     .replace(/[\u0000-\u0008\u000B-\u001F]/g, " ")
     .replace(/\s+/g, " ")
     .trim()

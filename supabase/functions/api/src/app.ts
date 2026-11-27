@@ -434,6 +434,12 @@ async function getMe(url: URL, user: User, deps: Deps): Promise<Response> {
   }
   const member = hasAccess(deps.env, user.email, rec);
   if (!member) changed = (await joinWaitlist(deps, user, rec)) || changed;
+  else if (rec.waitlist && !rec.access) {
+    // Let in another way (COTSI_MEMBERS): they leave the admin page's waiting list.
+    await deps.store.del(GLOBAL_USER, `wait:${user.id}`);
+    delete rec.waitlist;
+    changed = true;
+  }
   if (changed) await deps.store.put(user.id, "user", rec);
   const summaries = tracks
     .map((t) => trackSummary(t.value))
