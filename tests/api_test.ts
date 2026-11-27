@@ -829,6 +829,10 @@ Deno.test("interests are saved cleanly", async () => {
   assert(put.status === 200, "prefs saved");
   const me = await call("GET", "/me");
   assert(JSON.stringify(me.json.prefs.interests) === JSON.stringify(["tech", "tech/networking", "book/money"]), "only clean, unique ids kept");
+  await call("PUT", "/prefs", { style: "plain" });
+  assert((await call("GET", "/me")).json.prefs.interests.length === 3, "a save without interests keeps them");
+  await call("PUT", "/prefs", { style: "plain", interests: [] });
+  assert((await call("GET", "/me")).json.prefs.interests.length === 0, "clearing them on purpose works");
 });
 
 Deno.test("lessons can be prioritized (one), pinned, moved within the pins, and renamed", async () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { useMe } from "../App";
@@ -43,8 +43,19 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
   const ui = useUi();
   const { act, rename } = useArrange();
   const [editing, setEditing] = useState("");
-  const saveName = async (t: Me["tracks"][number], name: string) => {
+  // Enter and leaving the box save once; Escape cancels (the box's blur on closing must not save).
+  const open = useRef("");
+  const startRename = (id: string) => {
+    open.current = id;
+    setEditing(id);
+  };
+  const stopRename = () => {
+    open.current = "";
     setEditing("");
+  };
+  const saveName = async (t: Me["tracks"][number], name: string) => {
+    if (open.current !== t.id) return;
+    stopRename();
     if (name.trim() === nameOf(t)) return;
     try {
       await rename(t.id, name);
@@ -117,11 +128,16 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
                     aria-label="New name"
                     onFocus={(e) => e.currentTarget.select()}
                     onBlur={(e) => void saveName(t, e.currentTarget.value)}
-                    onKeyDown={(e) => e.key === "Escape" && setEditing("")}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        e.preventDefault();
+                        stopRename();
+                      }
+                    }}
                   />
                 </form>
               ) : (
-              <Link className={t.id === active ? "on" : ""} to={`/t/${t.id}`} aria-current={t.id === active ? "page" : undefined}>
+              <Link className={t.id === active ? "on" : ""} to={`/t/${t.id}`} aria-current={t.id === active ? "page" : undefined} title={ui ? nameOf(t) : undefined}>
                 {ui ? (
                   <KindIcon kind={t.kind} size={18} />
                 ) : (
@@ -158,7 +174,7 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
                   className="side-more"
                   iconSize={18}
                   label={`Options for ${nameOf(t)}`}
-                  items={arrangeItems(me, t, run, { onRename: () => setEditing(t.id), onDelete: () => void remove(t) })}
+                  items={arrangeItems(me, t, run, { onRename: () => startRename(t.id), onDelete: () => void remove(t) })}
                 />
               ) : (
               <button className="side-del" aria-label={`Delete ${t.title}`} title="Delete" disabled={busy === t.id} onClick={() => void remove(t)}>

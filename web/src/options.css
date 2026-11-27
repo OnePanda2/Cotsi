@@ -1899,3 +1899,14 @@ p.opt-row > svg {
 .side-list li:has(.side-more.open) {
   z-index: 50;
 }
+:root[data-ui="c"][data-theme="light"] .more-menu button.danger {
+  color: var(--bad-text);
+}
+/* Long lesson names stay inside the panel (cut off with "…"; the full name shows on hover) */
+.side-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.side-list li,
+.side-list a {
+  min-width: 0;
+}

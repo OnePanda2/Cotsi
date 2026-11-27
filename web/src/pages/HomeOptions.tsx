@@ -88,7 +88,7 @@ function ContinueCard({ me }: { me: Me }) {
 
 /** For people who haven't said what they're into: one line that leads to suggestions. */
 function InterestsNudge({ me }: { me: Me }) {
-  if (me.prefs.interests !== undefined) return null;
+  if (me.prefs.interests?.length) return null;
   return (
     <Link className="nudge" to="/interests">
       <Sparkles size={18} aria-hidden="true" />

@@ -656,7 +656,10 @@ async function putPrefs(req: Request, user: User, deps: Deps): Promise<Response>
   const input = await body<Partial<Prefs>>(req);
   const rec = await loadUser(deps, user);
   const wasShown = rec.prefs.board !== false;
+  const kept = rec.prefs.interests;
   rec.prefs = cleanPrefs(input);
+  // Interests are saved from their own page: a save that doesn't send them (Settings in an old tab) keeps them.
+  if (input.interests === undefined && kept) rec.prefs.interests = kept;
   await deps.store.put(user.id, "user", rec);
   const shown = rec.prefs.board !== false;
   if (wasShown !== shown) await syncBoards(deps, user, rec, shown);
