@@ -9,7 +9,7 @@ import { DREAMS, dreamInfo } from "../dreams";
 import { hasTopics, readinessPct } from "../syllabus";
 import type { DreamKind, Track } from "../types";
 import { reviewThread } from "./Home";
-import { ArrowLeft, BriefcaseBusiness, Check, Download, GraduationCap, Hammer, Info, ListTree, PartyPopper, RotateCcw, Search, Sparkles, Target, Trash2, Trophy } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Pin, PinOff, Check, Download, GraduationCap, Hammer, Info, ListTree, PartyPopper, RotateCcw, Search, Sparkles, Target, Trash2, Trophy } from "lucide-react";
 import { Popover } from "../components/Popover";
 import { MoreMenu } from "../components/MoreMenu";
 import { type Ui, useUi } from "../ui";
@@ -563,12 +563,19 @@ export function TrackPage() {
   };
 
   const ui = useUi();
+  const pin = async (to: string | null) => {
+    await api("PUT", "/pin", { id: to });
+    await reload();
+  };
   const cards = track?.state.cards?.length ?? 0;
   const menu = track
     ? [
         ...(cards && !isJob
           ? [{ label: `Download ${cards} review ${cards === 1 ? "card" : "cards"} (Anki)`, icon: <Download size={16} aria-hidden="true" />, onClick: () => downloadCards(track) }]
           : []),
+        me?.pinned === track.id
+          ? { label: "Unpin", icon: <PinOff size={16} aria-hidden="true" />, onClick: () => void pin(null) }
+          : { label: "Pin to the top", icon: <Pin size={16} aria-hidden="true" />, onClick: () => void pin(track.id) },
         { label: "Delete this lesson", icon: <Trash2 size={16} aria-hidden="true" />, danger: true, onClick: () => void remove() },
       ]
     : [];

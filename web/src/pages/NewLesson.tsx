@@ -5,6 +5,8 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import { Examples } from "../components/Choice";
 import { KindIcon } from "../components/Kinds";
+import { Link } from "react-router-dom";
+import { suggestBooks, suggestTopics } from "../interests";
 import { NotReady, useAiReady } from "../components/NotReady";
 import { ShowsPicker } from "../components/LearnMode";
 import { useVoicesOn } from "../components/Voice";
@@ -95,7 +97,27 @@ export function NewLesson() {
             required
             aria-label={copy.label}
           />
-          <Examples items={EXAMPLES[kind]} onPick={setTitle} />
+          {(() => {
+            const mine = kind === "topic" ? suggestTopics(me?.prefs.interests) : suggestBooks(me?.prefs.interests);
+            const back = `/interests?back=${encodeURIComponent(`/new/${kind}`)}`;
+            return mine.length ? (
+              <>
+                <Examples label="For you" items={mine} onPick={setTitle} />
+                <Link className="link small-link" to={back}>
+                  Change your interests
+                </Link>
+              </>
+            ) : (
+              <>
+                <Examples items={EXAMPLES[kind]} onPick={setTitle} />
+                <Link className="link small-link" to={back}>
+                  {me?.prefs.interests?.length
+                    ? `Pick ${kind === "topic" ? "topics" : "book genres"} you're into for suggestions`
+                    : "Tell Cotsi what you're into for suggestions"}
+                </Link>
+              </>
+            );
+          })()}
         </div>
 
         <div className="set-group new2-opts">

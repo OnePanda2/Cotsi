@@ -16,6 +16,8 @@ import type { Prefs } from "../types";
 import { StylePicker } from "./NewLesson";
 import { useUi } from "../ui";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { Link } from "react-router-dom";
+import { interestSummary } from "../interests";
 
 export function Settings() {
   const { me, reload } = useMe();
@@ -129,6 +131,17 @@ export function Settings() {
           {styleOrBoard}
           {visuals}
           <div className="set-save">{saveRow}</div>
+        </section>
+        <section className="set-group" aria-labelledby="set-interests">
+          <h2 id="set-interests">Your interests</h2>
+          <div className="opt-row">
+            <span className="grow">
+              <span>{interestSummary(me.prefs.interests) || "None yet. Add some to get topic and book suggestions."}</span>
+            </span>
+            <Link className="btn ghost small" to="/interests?back=/settings">
+              Change
+            </Link>
+          </div>
         </section>
         <section className="set-group" aria-labelledby="set-remind">
           <h2 id="set-remind">Daily reminder</h2>

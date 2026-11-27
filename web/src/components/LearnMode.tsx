@@ -6,6 +6,7 @@ import { reader } from "../speech";
 import type { Prefs } from "../types";
 import { useUi } from "../ui";
 import { ChoiceRow, StepDots } from "./Choice";
+import { InterestPicker } from "./Interests";
 import { useVoicesOn, VoicePicker, VoicesSoon } from "./Voice";
 
 export const SHOW_IDEAS = ["Friends", "The Office", "Harry Potter", "Marvel's Avengers", "3 Idiots", "Taarak Mehta Ka Ooltah Chashmah"];
@@ -187,7 +188,8 @@ function ChooseModeOld() {
 function ChooseMode() {
   const { me, reload } = useMe();
   const [prefs, setPrefs] = useState<Prefs>(me!.prefs);
-  const [step, setStep] = useState<"mode" | "read" | "listen">("mode");
+  const [step, setStep] = useState<"mode" | "read" | "listen" | "interests">("mode");
+  const [mode, setMode] = useState<"read" | "listen">("read");
   const VOICES_ON = useVoicesOn();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -205,9 +207,14 @@ function ChooseMode() {
   };
   const back = () => {
     reader.stop();
-    setStep("mode");
+    setStep(step === "interests" ? mode : "mode");
+  };
+  const pick = (m: "read" | "listen") => {
+    setMode(m);
+    setStep(m);
   };
   const ready = step !== "read" || prefs.style === "plain" || Boolean(prefs.shows?.trim());
+  const at = step === "mode" ? 1 : step === "interests" ? 3 : 2;
 
   return (
     <div className="welcome2">
@@ -219,7 +226,7 @@ function ChooseMode() {
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
         )}
-        <StepDots at={step === "mode" ? 1 : 2} of={2} />
+        <StepDots at={at} of={3} />
         <span className="icon-space" />
       </div>
 
@@ -235,7 +242,7 @@ function ChooseMode() {
           </div>
           {prefs.lang && <p className="fine lang-note">Technical words stay in English, as they're used at work.</p>}
           <div className="choice-list two">
-            <ChoiceRow Icon={BookOpen} title="Reading" line="Read your lessons, with scenes starring characters from shows you love." onClick={() => setStep("read")} />
+            <ChoiceRow Icon={BookOpen} title="Reading" line="Read your lessons, with scenes starring characters from shows you love." onClick={() => pick("read")} />
             <ChoiceRow
               Icon={Headphones}
               title="Listening"
@@ -244,7 +251,7 @@ function ChooseMode() {
                   ? "Cotsi reads lessons aloud in a voice you choose. Play a calm game while you listen."
                   : "Plain lessons with a calm game alongside. Read-aloud voices are coming soon."
               }
-              onClick={() => setStep("listen")}
+              onClick={() => pick("listen")}
             />
           </div>
         </>
@@ -279,12 +286,30 @@ function ChooseMode() {
           </>
         ))}
 
-      {step !== "mode" && (
+      {step === "interests" && (
+        <>
+          <header>
+            <h1>What are you into?</h1>
+            <p className="lede small">Cotsi will suggest topics and books you'll enjoy. Pick as many as you like.</p>
+          </header>
+          <InterestPicker value={prefs.interests ?? []} onChange={(interests) => setPrefs({ ...prefs, interests })} />
+        </>
+      )}
+
+      {(step === "read" || step === "listen") && (
+        <div className="welcome-foot">
+          <button className="btn wide" disabled={!ready} onClick={() => setStep("interests")}>
+            Next
+          </button>
+        </div>
+      )}
+      {step === "interests" && (
         <div className="welcome-foot">
           {note && <div className="notice error">{note}</div>}
-          <button className="btn wide" disabled={busy || !ready} onClick={() => void save({ ...prefs, mode: step })}>
+          <button className="btn wide" disabled={busy} onClick={() => void save({ ...prefs, mode, interests: prefs.interests ?? [] })}>
             {busy ? "Saving…" : "Start learning"}
           </button>
+          {!prefs.interests?.length && <p className="fine center">You can skip this and add them later in Settings.</p>}
         </div>
       )}
     </div>

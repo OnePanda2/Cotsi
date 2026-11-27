@@ -822,3 +822,24 @@ Deno.test("people who sign in without access join the early-access list, and the
   assert(admin.json.waiting.length === 0 && admin.json.granted.length === 0, "deleted accounts leave the lists");
   assert((await call("POST", "/admin/access", { id: "dev:new", on: true }, "dev:boss")).status === 404, "can't give access to a deleted account");
 });
+
+Deno.test("interests are saved cleanly, and one lesson can be pinned", async () => {
+  const { call } = setup();
+  const put = await call("PUT", "/prefs", { style: "characters", interests: ["tech", "tech/networking", "book/money", "book/money", "<b>bad</b>", "a/b/c"] });
+  assert(put.status === 200, "prefs saved");
+  let me = await call("GET", "/me");
+  assert(JSON.stringify(me.json.prefs.interests) === JSON.stringify(["tech", "tech/networking", "book/money"]), "only clean, unique ids kept");
+  assert(me.json.pinned === null, "nothing pinned at first");
+
+  const id = (await call("POST", "/tracks", { kind: "topic", title: "Recursion" })).json.track.id;
+  assert((await call("PUT", "/pin", { id: "nope" })).status === 404, "can't pin a lesson that isn't yours");
+  assert((await call("PUT", "/pin", { id }, "dev:sam")).status === 404, "or someone else's");
+  assert((await call("PUT", "/pin", { id })).json.pinned === id, "pinned");
+  me = await call("GET", "/me");
+  assert(me.json.pinned === id, "me shows the pin");
+  await call("PUT", "/prefs", { style: "plain" });
+  assert((await call("GET", "/me")).json.pinned === id, "saving settings keeps the pin");
+  await call("DELETE", `/tracks/${id}`);
+  assert((await call("GET", "/me")).json.pinned === null, "a deleted lesson is no longer pinned");
+  assert((await call("PUT", "/pin", { id: null })).json.pinned === null, "unpin");
+});

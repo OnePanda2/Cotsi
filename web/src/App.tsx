@@ -15,6 +15,7 @@ import { LearnModeGate } from "./components/LearnMode";
 import { reader, voiceOrDefault } from "./speech";
 import { VoiceTest } from "./pages/VoiceTest";
 import { Admin } from "./pages/Admin";
+import { InterestsPage } from "./pages/Interests";
 import { Waiting } from "./pages/Waiting";
 import { Settings } from "./pages/Settings";
 import { TrackPage } from "./pages/TrackPage";
@@ -241,6 +242,7 @@ export function App() {
           <Route path="/settings" element={<SignedIn><Settings /></SignedIn>} />
           <Route path="/voice-test" element={<SignedIn><VoiceTest /></SignedIn>} />
           <Route path="/admin" element={<SignedIn><Admin /></SignedIn>} />
+          <Route path="/interests" element={<SignedIn><InterestsPage /></SignedIn>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Shell>

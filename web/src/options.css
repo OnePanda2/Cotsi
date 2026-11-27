@@ -1695,3 +1695,140 @@ p.opt-row > svg {
 .people li.fresh {
   border-radius: 12px;
 }
+
+/* ---------- picked chips (shows, interests) look picked ---------- */
+.chip.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.pick-chip:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- interests ---------- */
+.interests {
+  display: grid;
+  gap: 24px;
+}
+.interests section {
+  display: grid;
+  gap: 12px;
+}
+.interests h2 {
+  font: 600 1.02rem / 1.3 var(--sans);
+}
+.interests .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.int-subs {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--tint-1);
+}
+.int-sub-label {
+  color: var(--text-2);
+  font-size: 0.88rem;
+}
+.small-link {
+  justify-self: start;
+  padding: 0;
+  font-size: 0.88rem;
+}
+
+/* ---------- home: continue, then start something new ---------- */
+.continue-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--k) 45%, var(--line));
+  border-radius: 22px;
+  background: radial-gradient(120% 160% at 0% 0%, var(--k-soft), transparent 60%), var(--surface);
+}
+.continue-card .kind-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.continue-card .grow {
+  gap: 4px;
+}
+.continue-card b {
+  font: 400 1.3rem / 1.2 var(--serif);
+}
+.cc-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+.continue-card .pbar {
+  max-width: 320px;
+}
+.continue-card .btn {
+  flex: none;
+  text-decoration: none;
+}
+@media (max-width: 520px) {
+  .continue-card {
+    flex-wrap: wrap;
+  }
+  .continue-card .grow {
+    flex-basis: calc(100% - 70px);
+  }
+  .continue-card .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.start-sec {
+  display: grid;
+  gap: 12px;
+}
+.start-sec h2 {
+  font: 600 1.02rem / 1.3 var(--sans);
+  color: var(--text-2);
+}
+.nudge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 16px;
+  color: var(--text);
+  text-decoration: none;
+}
+.nudge > svg:first-child {
+  flex: none;
+  color: var(--accent-text);
+}
+.nudge small {
+  color: var(--muted);
+}
+.nudge:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- pinned lesson mark in the side panel ---------- */
+.side-pin {
+  margin-left: 6px;
+  vertical-align: -1px;
+  color: var(--accent-text);
+}

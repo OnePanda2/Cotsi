@@ -113,6 +113,8 @@ type UserRecord = {
   reminder?: { hour: number };
   /** Which version of the Terms of Use they accepted, and when. */
   terms?: { version: string; at: string };
+  /** The lesson they pinned to the top of the side panel and the home page. */
+  pinned?: string;
   /** Given access from the early-access admin page (on top of the COTSI_MEMBERS list). */
   access?: { granted: string };
   /** Signed in before having access: when they joined the early-access list, and their place on it. */
@@ -389,6 +391,7 @@ async function route(req: Request, path: string, url: URL, user: User, deps: Dep
   if (m === "GET" && path === "/game/board") return getBoard(url, user, deps);
   if (m === "PUT" && path === "/dream") return putDream(req, user, deps);
   if (m === "PUT" && path === "/terms") return putTerms(req, user, deps);
+  if (m === "PUT" && path === "/pin") return putPin(req, user, deps);
   if (m === "GET" && path === "/admin/access") return getAdmin(user, deps);
   if (m === "POST" && path === "/admin/access") return postAdmin(req, user, deps);
   if (m === "GET" && path === "/push/key") return json({ key: (await vapidKeys(deps)).publicKey });
@@ -446,6 +449,7 @@ async function getMe(url: URL, user: User, deps: Deps): Promise<Response> {
     reminder: rec.reminder ? { on: true, hour: rec.reminder.hour } : { on: false },
     terms: { version: TERMS_VERSION, accepted: rec.terms?.version === TERMS_VERSION },
     voices: { ready: Boolean(ttsConfig(deps)) },
+    pinned: rec.pinned && summaries.some((t) => t.id === rec.pinned) ? rec.pinned : null,
     access: {
       member,
       admin: isAdmin(deps.env, user.email),
@@ -490,6 +494,20 @@ async function joinWaitlist(deps: Deps, user: User, rec: UserRecord): Promise<bo
     console.error("waitlist", e);
   }
   return true;
+}
+
+/** Pins one lesson to the top (or unpins with id: null). */
+async function putPin(req: Request, user: User, deps: Deps): Promise<Response> {
+  const input = await body<{ id?: unknown }>(req);
+  const rec = await loadUser(deps, user);
+  if (input.id === null) delete rec.pinned;
+  else {
+    const id = String(input.id ?? "");
+    if (!/^[A-Za-z0-9]{1,40}$/.test(id) || !(await deps.store.get<Track>(user.id, `track:${id}`))) throw new HttpError(404, "That lesson wasn't found.");
+    rec.pinned = id;
+  }
+  await deps.store.put(user.id, "user", rec);
+  return json({ pinned: rec.pinned ?? null });
 }
 
 /** The early-access admin page: who's waiting, and who has been given access. */
@@ -562,6 +580,9 @@ export function cleanPrefs(input: Partial<Prefs>): Prefs {
   if (Number.isFinite(rate) && rate >= 0.5 && rate <= 2) prefs.rate = Math.round(rate * 100) / 100;
   if (input.board === false) prefs.board = false;
   if (input.lang === "hi" || input.lang === "mr") prefs.lang = input.lang;
+  if (Array.isArray(input.interests)) {
+    prefs.interests = [...new Set(input.interests.map((x) => String(x)).filter((x) => /^[a-z0-9-]{1,30}(\/[a-z0-9-]{1,30})?$/.test(x)))].slice(0, 60);
+  }
   return prefs;
 }
 

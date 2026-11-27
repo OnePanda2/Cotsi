@@ -11,6 +11,8 @@ export type Prefs = {
   board?: boolean;
   /** Lessons in Hindi or Marathi; unset means English. */
   lang?: "hi" | "mr";
+  /** What they're into (see interests.ts), for suggestions. Unset until asked. */
+  interests?: string[];
 };
 
 export type TrackSummary = {
@@ -37,6 +39,8 @@ export type Me = {
   dream?: Dream | null;
   reminder?: { on: boolean; hour?: number };
   terms?: { version: string; accepted: boolean };
+  /** The lesson pinned to the top of the side panel and the home page. */
+  pinned?: string | null;
   /** member: can use Cotsi; admin: can open the early-access page; waitlist: their place while waiting. */
   access?: { member: boolean; admin: boolean; waitlist: { position: number | null } | null };
 };

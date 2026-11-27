@@ -1,8 +1,9 @@
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, Pin, RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMe } from "../App";
 import { KIND, type Kind, KindIcon } from "../components/Kinds";
 import { NotReady } from "../components/NotReady";
+import { progress } from "../components/Sidebar";
 import { StreakChip } from "../components/StreakChip";
 import type { Me } from "../types";
 
@@ -50,6 +51,51 @@ function DueLine({ me }: { me: Me }) {
   );
 }
 
+/** The one lesson to come back to: the pinned one, else the job path, else the latest. */
+export function priorityTrack(me: Me): Me["tracks"][number] | null {
+  const byPin = me.pinned ? me.tracks.find((t) => t.id === me.pinned) : undefined;
+  return byPin ?? me.tracks.find((t) => t.kind === "job") ?? me.tracks[0] ?? null;
+}
+
+function ContinueCard({ me }: { me: Me }) {
+  const t = priorityTrack(me);
+  if (!t) return null;
+  const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
+  return (
+    <section className={`continue-card k-${t.kind}`} aria-label="Continue learning">
+      <KindIcon kind={t.kind} size={24} />
+      <span className="grow">
+        <b>{t.title}</b>
+        <small className="cc-line">
+          {me.pinned === t.id && <Pin size={13} aria-label="Pinned" />}
+          {t.kind === "job" && t.total ? `${pct}% of your syllabus` : progress(t)}
+        </small>
+        <span className="pbar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={progress(t)}>
+          <i style={{ width: `${Math.max(pct, 3)}%` }} />
+        </span>
+      </span>
+      <Link className="btn" to={`/t/${t.id}`}>
+        Continue
+      </Link>
+    </section>
+  );
+}
+
+/** For people who haven't said what they're into: one line that leads to suggestions. */
+function InterestsNudge({ me }: { me: Me }) {
+  if (me.prefs.interests !== undefined) return null;
+  return (
+    <Link className="nudge" to="/interests">
+      <Sparkles size={18} aria-hidden="true" />
+      <span className="grow">
+        <b>Get suggestions made for you</b>
+        <small>Tell Cotsi what you're into: tech, money, chess, books…</small>
+      </span>
+      <ChevronRight size={18} aria-hidden="true" className="chev" />
+    </Link>
+  );
+}
+
 function Usage({ me }: { me: Me }) {
   if (me.usage.used < 0.75) return null;
   return <p className="fine center">You've used {Math.round(me.usage.used * 100)}% of today's learning allowance. It resets tomorrow.</p>;
@@ -65,25 +111,29 @@ export function HomeOption() {
   if (!me) return <p className="muted center">Loading…</p>;
   const first = me.user.name.split(" ")[0];
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  const title = `${greeting()}${first ? `, ${first}` : ""}`;
+  const back = me.tracks.length > 0;
+  const title = back ? `Welcome back${first ? `, ${first}` : ""}` : `${greeting()}${first ? `, ${first}` : ""}`;
   return (
     <div className="home hc">
       <header className="hello hello-row">
         <span>
           <small className="hc-date">{date}</small>
           <h1>{title}</h1>
-          <p className="lede small">What would you like to learn today?</p>
+          <p className="lede small">{back ? "Pick up where you left off, or start something new." : "What would you like to learn today?"}</p>
         </span>
         <StreakChip className="desk-only" />
       </header>
       <NotReady />
       <DueLine me={me} />
-      <section aria-label="Start something new">
+      <ContinueCard me={me} />
+      <section aria-labelledby={back ? "start-new" : undefined} aria-label={back ? undefined : "Start something new"} className="start-sec">
+        {back && <h2 id="start-new">Start something new</h2>}
         <StartList />
       </section>
-      {me.tracks.length > 0 && (
+      <InterestsNudge me={me} />
+      {me.tracks.length > 1 && (
         <p className="fine home-hint">
-          Your lessons are in the ☰ menu at the top, each with its progress.
+          All your lessons are in the ☰ menu at the top, each with its progress.
         </p>
       )}
       <Usage me={me} />

@@ -41,10 +41,10 @@ export function StepDots({ at, of }: { at: number; of: number }) {
 }
 
 /** A few examples to tap, so an empty box never leaves you stuck. */
-export function Examples({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
+export function Examples({ items, onPick, label = "Try" }: { items: string[]; onPick: (s: string) => void; label?: string }) {
   return (
     <div className="examples">
-      <span>Try</span>
+      <span>{label}</span>
       {items.map((s) => (
         <button type="button" key={s} className="chip" onClick={() => onPick(s)}>
           {s}

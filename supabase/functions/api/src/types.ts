@@ -14,6 +14,8 @@ export type Prefs = {
   board?: boolean;
   /** Lessons in Hindi or Marathi; unset means English. */
   lang?: Lang;
+  /** What they're into, for topic and book suggestions, e.g. "tech", "tech/networking", "book/money". Unset until asked. */
+  interests?: string[];
 };
 
 export type Lang = "hi" | "mr";

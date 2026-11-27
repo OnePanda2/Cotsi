@@ -55,7 +55,9 @@ async function preparePicture(file: File): Promise<Picture> {
   return { data: full.slice(full.indexOf(",") + 1), thumb };
 }
 
-const GAME_KEY = "cotsi:game";
+// The game starts off in every lesson, so it never pulls attention unless chosen right then.
+// Turned on, it stays on for this lesson's pages until the tab is closed.
+const gameKey = (trackId: string) => `cotsi:game:${trackId}`;
 
 function Choices({ questions, disabled, onAnswer }: { questions: ChoiceQuestion[]; disabled: boolean; onAnswer: (text: string) => void }) {
   const [picked, setPicked] = useState<Record<number, string>>({});
@@ -120,7 +122,7 @@ export function Thread(props: Props) {
   const voicesOn = useVoicesOn();
   const listen = listenMode && voicesOn;
   const speech = useReader();
-  const [game, setGame] = useState(() => getItem("local", GAME_KEY) === "on");
+  const [game, setGame] = useState(() => getItem("session", gameKey(props.trackId)) === "on");
   const readKey = (m: Message) => `${trackId}:${thread}:${m.at}`;
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState("");
@@ -304,7 +306,7 @@ export function Thread(props: Props) {
             running={running}
             waitingNote={waitingNote}
             onHide={() => {
-              setItem("local", GAME_KEY, "off");
+              setItem("session", gameKey(props.trackId), "off");
               setGame(false);
             }}
           />
@@ -405,7 +407,7 @@ export function Thread(props: Props) {
               canReadLast={Boolean(lastReply) && !busy}
               game={game}
               onGame={() => {
-                setItem("local", GAME_KEY, game ? "off" : "on");
+                setItem("session", gameKey(props.trackId), game ? "off" : "on");
                 setGame(!game);
               }}
             />

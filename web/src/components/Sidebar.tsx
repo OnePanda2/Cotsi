@@ -4,7 +4,7 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import logoUrl from "../assets/cotsi-logo.svg";
 import type { Me } from "../types";
-import { House, Plus, Settings, Users } from "lucide-react";
+import { House, Pin, Plus, Settings, Users } from "lucide-react";
 import { useUi } from "../ui";
 import { KindIcon } from "./Kinds";
 
@@ -25,7 +25,7 @@ export function Brand({ onClick }: { onClick?: () => void }) {
   );
 }
 
-function progress(t: Me["tracks"][number]): string {
+export function progress(t: Me["tracks"][number]): string {
   if (!t.total) return t.kind === "job" ? "Syllabus not built yet" : "Just started";
   return `${t.done} of ${t.total} ${t.unit ?? (t.kind === "job" ? "milestones" : "ideas")}`;
 }
@@ -37,7 +37,9 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
   const { reload } = useMe();
   const [busy, setBusy] = useState("");
   const active = pathname.startsWith("/t/") ? pathname.slice(3) : "";
-  const tracks = me?.tracks ?? [];
+  const pinned = me?.pinned ?? null;
+  const all = me?.tracks ?? [];
+  const tracks = pinned ? [...all.filter((t) => t.id === pinned), ...all.filter((t) => t.id !== pinned)] : all;
   const ui = useUi();
 
   const remove = async (t: Me["tracks"][number]) => {
@@ -93,7 +95,10 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
                   </span>
                 )}
                 <span className="side-text">
-                  <b>{t.title}</b>
+                  <b>
+                    {t.title}
+                    {ui && t.id === pinned && <Pin size={13} className="side-pin" aria-label="Pinned" />}
+                  </b>
                   {ui ? (
                     <span
                       className="side-bar"
