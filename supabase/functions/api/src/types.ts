@@ -129,6 +129,8 @@ export type Track = {
   id: string;
   kind: "topic" | "book" | "job";
   title: string;
+  /** The learner's own name for it in their list. Lessons still teach the original title. */
+  label?: string;
   depth?: "quick" | "standard" | "deep";
   createdAt: string;
   updatedAt: string;

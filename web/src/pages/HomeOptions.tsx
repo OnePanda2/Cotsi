@@ -1,4 +1,5 @@
-import { ChevronRight, Pin, RotateCcw, Sparkles } from "lucide-react";
+import { ChevronRight, RotateCcw, Sparkles, Star } from "lucide-react";
+import { nameOf } from "../components/Arrange";
 import { Link } from "react-router-dom";
 import { useMe } from "../App";
 import { KIND, type Kind, KindIcon } from "../components/Kinds";
@@ -43,7 +44,7 @@ function DueLine({ me }: { me: Me }) {
       {due.map((t, i) => (
         <span key={t.id}>
           {i ? ", " : ""}
-          <Link to={`/t/${t.id}?thread=${reviewThread(me.today)}`}>{t.title}</Link>
+          <Link to={`/t/${t.id}?thread=${reviewThread(me.today)}`}>{nameOf(t)}</Link>
         </span>
       ))}{" "}
       <small>· a 5-minute quiz</small>
@@ -51,10 +52,10 @@ function DueLine({ me }: { me: Me }) {
   );
 }
 
-/** The one lesson to come back to: the pinned one, else the job path, else the latest. */
+/** The one lesson to come back to: their priority, else the job path, else the latest. */
 export function priorityTrack(me: Me): Me["tracks"][number] | null {
-  const byPin = me.pinned ? me.tracks.find((t) => t.id === me.pinned) : undefined;
-  return byPin ?? me.tracks.find((t) => t.kind === "job") ?? me.tracks[0] ?? null;
+  const chosen = me.priority ? me.tracks.find((t) => t.id === me.priority) : undefined;
+  return chosen ?? me.tracks.find((t) => t.kind === "job") ?? me.tracks[0] ?? null;
 }
 
 function ContinueCard({ me }: { me: Me }) {
@@ -65,9 +66,13 @@ function ContinueCard({ me }: { me: Me }) {
     <section className={`continue-card k-${t.kind}`} aria-label="Continue learning">
       <KindIcon kind={t.kind} size={24} />
       <span className="grow">
-        <b>{t.title}</b>
+        <b>{nameOf(t)}</b>
         <small className="cc-line">
-          {me.pinned === t.id && <Pin size={13} aria-label="Pinned" />}
+          {me.priority === t.id && (
+            <>
+              <Star size={13} aria-hidden="true" className="prio" /> Your priority ·{" "}
+            </>
+          )}
           {t.kind === "job" && t.total ? `${pct}% of your syllabus` : progress(t)}
         </small>
         <span className="pbar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={progress(t)}>

@@ -4,7 +4,9 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import logoUrl from "../assets/cotsi-logo.svg";
 import type { Me } from "../types";
-import { House, Pin, Plus, Settings, Users } from "lucide-react";
+import { House, Pin, Plus, Settings, Star, Users } from "lucide-react";
+import { arranged, arrangeItems, nameOf, useArrange } from "./Arrange";
+import { MoreMenu } from "./MoreMenu";
 import { useUi } from "../ui";
 import { KindIcon } from "./Kinds";
 
@@ -37,13 +39,24 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
   const { reload } = useMe();
   const [busy, setBusy] = useState("");
   const active = pathname.startsWith("/t/") ? pathname.slice(3) : "";
-  const pinned = me?.pinned ?? null;
-  const all = me?.tracks ?? [];
-  const tracks = pinned ? [...all.filter((t) => t.id === pinned), ...all.filter((t) => t.id !== pinned)] : all;
+  const { list: tracks, pinnedCount } = arranged(me);
   const ui = useUi();
+  const { act, rename } = useArrange();
+  const [editing, setEditing] = useState("");
+  const saveName = async (t: Me["tracks"][number], name: string) => {
+    setEditing("");
+    if (name.trim() === nameOf(t)) return;
+    try {
+      await rename(t.id, name);
+    } catch (err) {
+      alert(err instanceof ApiError ? err.message : "Couldn't rename that lesson.");
+    }
+  };
+  const run = (id: string, action: Parameters<typeof act>[1]) =>
+    void act(id, action).catch((err) => alert(err instanceof ApiError ? err.message : "That didn't work. Please try again."));
 
   const remove = async (t: Me["tracks"][number]) => {
-    if (!confirm(`Delete "${t.title}" and its progress? This can't be undone.`)) return;
+    if (!confirm(`Delete "${nameOf(t)}" and its progress? This can't be undone.`)) return;
     setBusy(t.id);
     try {
       await api("DELETE", `/tracks/${t.id}`);
@@ -84,8 +97,30 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
       <h2 className="label side-label">Your lessons</h2>
       {tracks.length ? (
         <ul className="side-list">
-          {tracks.map((t) => (
-            <li key={t.id} className={busy === t.id ? "busy" : ""}>
+          {tracks.map((t, i) => (
+            <li key={t.id} className={`${busy === t.id ? "busy" : ""}${ui && i === pinnedCount - 1 && pinnedCount < tracks.length ? " last-pinned" : ""}`}>
+              {ui && editing === t.id ? (
+                <form
+                  className="side-rename"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void saveName(t, String(new FormData(e.currentTarget).get("name") ?? ""));
+                  }}
+                >
+                  <KindIcon kind={t.kind} size={18} />
+                  <input
+                    name="name"
+                    type="text"
+                    defaultValue={nameOf(t)}
+                    maxLength={80}
+                    autoFocus
+                    aria-label="New name"
+                    onFocus={(e) => e.currentTarget.select()}
+                    onBlur={(e) => void saveName(t, e.currentTarget.value)}
+                    onKeyDown={(e) => e.key === "Escape" && setEditing("")}
+                  />
+                </form>
+              ) : (
               <Link className={t.id === active ? "on" : ""} to={`/t/${t.id}`} aria-current={t.id === active ? "page" : undefined}>
                 {ui ? (
                   <KindIcon kind={t.kind} size={18} />
@@ -96,8 +131,9 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
                 )}
                 <span className="side-text">
                   <b>
-                    {t.title}
-                    {ui && t.id === pinned && <Pin size={13} className="side-pin" aria-label="Pinned" />}
+                    {ui ? nameOf(t) : t.title}
+                    {ui && t.id === me?.priority && <Star size={13} className="side-pin prio" aria-label="Priority" />}
+                    {ui && me?.pins?.includes(t.id) && <Pin size={13} className="side-pin" aria-label="Pinned" />}
                   </b>
                   {ui ? (
                     <span
@@ -116,18 +152,28 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
                   )}
                 </span>
               </Link>
+              )}
+              {ui ? (
+                <MoreMenu
+                  className="side-more"
+                  iconSize={18}
+                  label={`Options for ${nameOf(t)}`}
+                  items={arrangeItems(me, t, run, { onRename: () => setEditing(t.id), onDelete: () => void remove(t) })}
+                />
+              ) : (
               <button className="side-del" aria-label={`Delete ${t.title}`} title="Delete" disabled={busy === t.id} onClick={() => void remove(t)}>
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path
-                    d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path
+                      d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              )}
             </li>
           ))}
         </ul>

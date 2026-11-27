@@ -9,9 +9,10 @@ import { DREAMS, dreamInfo } from "../dreams";
 import { hasTopics, readinessPct } from "../syllabus";
 import type { DreamKind, Track } from "../types";
 import { reviewThread } from "./Home";
-import { ArrowLeft, BriefcaseBusiness, Pin, PinOff, Check, Download, GraduationCap, Hammer, Info, ListTree, PartyPopper, RotateCcw, Search, Sparkles, Target, Trash2, Trophy } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Check, Download, GraduationCap, Hammer, Info, ListTree, PartyPopper, RotateCcw, Search, Sparkles, Target, Trophy } from "lucide-react";
 import { Popover } from "../components/Popover";
 import { MoreMenu } from "../components/MoreMenu";
+import { arrangeItems, nameOf, useArrange } from "../components/Arrange";
 import { type Ui, useUi } from "../ui";
 
 const QUICK = ["Skip", "Hint", "Simpler", "Deeper"];
@@ -556,28 +557,31 @@ export function TrackPage() {
   };
 
   const remove = async () => {
-    if (!confirm(`Delete "${track?.title}" and its progress?`)) return;
+    if (!confirm(`Delete "${track ? nameOf(track) : ""}" and its progress?`)) return;
     await api("DELETE", `/tracks/${id}`);
     await reload();
     navigate("/");
   };
 
   const ui = useUi();
-  const pin = async (to: string | null) => {
-    await api("PUT", "/pin", { id: to });
-    await reload();
-  };
+  const { act, rename } = useArrange();
   const cards = track?.state.cards?.length ?? 0;
+  const fail = (err: unknown) => alert(err instanceof ApiError ? err.message : "That didn't work. Please try again.");
   const menu = track
-    ? [
-        ...(cards && !isJob
-          ? [{ label: `Download ${cards} review ${cards === 1 ? "card" : "cards"} (Anki)`, icon: <Download size={16} aria-hidden="true" />, onClick: () => downloadCards(track) }]
-          : []),
-        me?.pinned === track.id
-          ? { label: "Unpin", icon: <PinOff size={16} aria-hidden="true" />, onClick: () => void pin(null) }
-          : { label: "Pin to the top", icon: <Pin size={16} aria-hidden="true" />, onClick: () => void pin(track.id) },
-        { label: "Delete this lesson", icon: <Trash2 size={16} aria-hidden="true" />, danger: true, onClick: () => void remove() },
-      ]
+    ? arrangeItems(me, track, (tid, action) => void act(tid, action).catch(fail), {
+        onRename: () => {
+          const name = prompt("Rename this lesson (only the name in your list changes)", nameOf(track));
+          if (name === null) return;
+          void rename(track.id, name)
+            .then(() => setTrack((t) => (t ? { ...t, label: name.replace(/\s+/g, " ").trim().slice(0, 80) || undefined } : t)))
+            .catch(fail);
+        },
+        onDelete: () => void remove(),
+        more:
+          cards && !isJob
+            ? [{ label: `Download ${cards} review ${cards === 1 ? "card" : "cards"} (Anki)`, icon: <Download size={16} aria-hidden="true" />, onClick: () => downloadCards(track) }]
+            : [],
+      })
     : [];
   const due = track && !isJob && me && track.state.nextReviewAt && track.state.nextReviewAt <= me.today && !thread.startsWith("review-");
   const hasRoadmap = Boolean(track?.state.roadmap);
@@ -590,7 +594,7 @@ export function TrackPage() {
           <Link className="icon-btn" to="/" aria-label="Back to home" title="Home">
             <ArrowLeft size={20} aria-hidden="true" />
           </Link>
-          {ui === "c" && track && <span className="th-title">{track.title}</span>}
+          {ui === "c" && track && <span className="th-title">{nameOf(track)}</span>}
           <span className="th-actions">
             {isJob && thread !== "hunt" && thread !== "edge" && track?.state.roadmap && hasTopics(track.state.roadmap.milestones) && (
               <button className="icon-btn syl-open" onClick={() => window.dispatchEvent(new Event(SYLLABUS_EVENT))} aria-label="Full syllabus" title="Full syllabus">

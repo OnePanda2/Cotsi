@@ -823,23 +823,45 @@ Deno.test("people who sign in without access join the early-access list, and the
   assert((await call("POST", "/admin/access", { id: "dev:new", on: true }, "dev:boss")).status === 404, "can't give access to a deleted account");
 });
 
-Deno.test("interests are saved cleanly, and one lesson can be pinned", async () => {
+Deno.test("interests are saved cleanly", async () => {
   const { call } = setup();
   const put = await call("PUT", "/prefs", { style: "characters", interests: ["tech", "tech/networking", "book/money", "book/money", "<b>bad</b>", "a/b/c"] });
   assert(put.status === 200, "prefs saved");
-  let me = await call("GET", "/me");
+  const me = await call("GET", "/me");
   assert(JSON.stringify(me.json.prefs.interests) === JSON.stringify(["tech", "tech/networking", "book/money"]), "only clean, unique ids kept");
-  assert(me.json.pinned === null, "nothing pinned at first");
+});
 
-  const id = (await call("POST", "/tracks", { kind: "topic", title: "Recursion" })).json.track.id;
-  assert((await call("PUT", "/pin", { id: "nope" })).status === 404, "can't pin a lesson that isn't yours");
-  assert((await call("PUT", "/pin", { id }, "dev:sam")).status === 404, "or someone else's");
-  assert((await call("PUT", "/pin", { id })).json.pinned === id, "pinned");
+Deno.test("lessons can be prioritized (one), pinned, moved within the pins, and renamed", async () => {
+  const { call } = setup();
+  const make = async (title: string) => (await call("POST", "/tracks", { kind: "topic", title })).json.track.id as string;
+  const [a, b, c, d] = [await make("Algebra"), await make("Biology"), await make("Chess"), await make("Drawing")];
+  const act = async (id: string, action: string) => (await call("POST", `/tracks/${id}/arrange`, { action })).json;
+  const order = (r: { priority: string | null; pins: string[] }) => [r.priority ?? "-", ...r.pins].join(",");
+
+  assert(order(await act(a, "pin")) === `-,${a}`, "pin a");
+  assert(order(await act(b, "pin")) === `-,${b},${a}`, "a new pin goes to the top of the pins");
+  assert(order(await act(b, "down")) === `-,${a},${b}`, "move down");
+  assert(order(await act(b, "down")) === `-,${a},${b}`, "can't move past the end");
+  assert(order(await act(b, "up")) === `-,${b},${a}`, "move up");
+  assert(order(await act(c, "prioritize")) === `${c},${b},${a}`, "prioritize c: very top");
+  assert(order(await act(d, "prioritize")) === `${d},${c},${b},${a}`, "only one priority: c stays pinned, on top of the pins");
+  assert(order(await act(d, "unprioritize")) === `-,${d},${c},${b},${a}`, "removing priority keeps it pinned");
+  assert(order(await act(c, "unpin")) === `-,${d},${b},${a}`, "unpin");
+  assert((await call("POST", `/tracks/${a}/arrange`, { action: "fly" })).status === 400, "unknown action");
+  assert((await call("POST", `/tracks/${a}/arrange`, { action: "pin" }, "dev:sam")).status === 404, "not someone else's lesson");
+
+  await act(b, "prioritize");
+  let me = await call("GET", "/me");
+  assert(me.json.priority === b && me.json.pins.join() === [d, a].join(), "me shows the arrangement");
+  await call("DELETE", `/tracks/${b}`);
   me = await call("GET", "/me");
-  assert(me.json.pinned === id, "me shows the pin");
-  await call("PUT", "/prefs", { style: "plain" });
-  assert((await call("GET", "/me")).json.pinned === id, "saving settings keeps the pin");
-  await call("DELETE", `/tracks/${id}`);
-  assert((await call("GET", "/me")).json.pinned === null, "a deleted lesson is no longer pinned");
-  assert((await call("PUT", "/pin", { id: null })).json.pinned === null, "unpin");
+  assert(me.json.priority === null && !me.json.pins.includes(b), "a deleted lesson leaves the arrangement");
+
+  const renamed = await call("PUT", `/tracks/${a}/name`, { name: "  My   money basics " });
+  assert(renamed.json.track.label === "My money basics" && renamed.json.track.title === "Algebra", "rename keeps the original title for teaching");
+  me = await call("GET", "/me");
+  assert(me.json.tracks.find((t: { id: string }) => t.id === a).label === "My money basics", "the list shows the new name");
+  await call("PUT", `/tracks/${a}/name`, { name: "" });
+  assert((await call("GET", `/tracks/${a}`)).json.track.label === undefined, "empty name puts the title back");
+  assert((await call("PUT", `/tracks/${a}/name`, { name: "x" }, "dev:sam")).status === 404, "can't rename someone else's");
 });

@@ -19,6 +19,8 @@ export type TrackSummary = {
   id: string;
   kind: "topic" | "book" | "job";
   title: string;
+  /** The learner's own name for it, if they renamed it. */
+  label?: string | null;
   phase: string | null;
   unit?: "ideas" | "chapters" | "milestones" | "steps";
   total: number;
@@ -39,8 +41,9 @@ export type Me = {
   dream?: Dream | null;
   reminder?: { on: boolean; hour?: number };
   terms?: { version: string; accepted: boolean };
-  /** The lesson pinned to the top of the side panel and the home page. */
-  pinned?: string | null;
+  /** Their one priority lesson (top of the side panel, Home's Continue card), then the pinned ones in order. */
+  priority?: string | null;
+  pins?: string[];
   /** member: can use Cotsi; admin: can open the early-access page; waitlist: their place while waiting. */
   access?: { member: boolean; admin: boolean; waitlist: { position: number | null } | null };
 };
@@ -114,6 +117,7 @@ export type Track = {
   id: string;
   kind: "topic" | "book" | "job";
   title: string;
+  label?: string;
   depth?: string;
   updatedAt: string;
   state: {

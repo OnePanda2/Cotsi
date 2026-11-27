@@ -113,8 +113,10 @@ type UserRecord = {
   reminder?: { hour: number };
   /** Which version of the Terms of Use they accepted, and when. */
   terms?: { version: string; at: string };
-  /** The lesson they pinned to the top of the side panel and the home page. */
-  pinned?: string;
+  /** Their one priority lesson: very top of the side panel, and Home's Continue card. */
+  priority?: string;
+  /** Pinned lessons in their chosen order, under the priority one. New lessons go below these. */
+  pins?: string[];
   /** Given access from the early-access admin page (on top of the COTSI_MEMBERS list). */
   access?: { granted: string };
   /** Signed in before having access: when they joined the early-access list, and their place on it. */
@@ -310,6 +312,7 @@ function trackSummary(t: Track) {
     id: t.id,
     kind: t.kind,
     title: t.title,
+    label: t.label ?? null,
     phase: t.state.phase ?? null,
     unit: t.kind !== "job" ? (outline?.kind ?? "ideas") : topical ? "steps" : "milestones",
     total: t.kind === "job" ? (topical ? statuses.length : milestones.length) : outline ? outline.parts.length : trunk,
@@ -391,7 +394,6 @@ async function route(req: Request, path: string, url: URL, user: User, deps: Dep
   if (m === "GET" && path === "/game/board") return getBoard(url, user, deps);
   if (m === "PUT" && path === "/dream") return putDream(req, user, deps);
   if (m === "PUT" && path === "/terms") return putTerms(req, user, deps);
-  if (m === "PUT" && path === "/pin") return putPin(req, user, deps);
   if (m === "GET" && path === "/admin/access") return getAdmin(user, deps);
   if (m === "POST" && path === "/admin/access") return postAdmin(req, user, deps);
   if (m === "GET" && path === "/push/key") return json({ key: (await vapidKeys(deps)).publicKey });
@@ -404,6 +406,8 @@ async function route(req: Request, path: string, url: URL, user: User, deps: Dep
     if (m === "DELETE" && seg.length === 2) return deleteTrack(seg[1], user, deps);
     if (m === "POST" && seg[2] === "chat") return chat(req, seg[1], user, deps);
     if (m === "POST" && seg[2] === "outline") return postOutline(seg[1], user, deps);
+    if (m === "POST" && seg[2] === "arrange") return arrange(req, seg[1], user, deps);
+    if (m === "PUT" && seg[2] === "name") return rename(req, seg[1], user, deps);
   }
 
   if (m === "GET" && path === "/job") return getJob(user, deps);
@@ -449,7 +453,7 @@ async function getMe(url: URL, user: User, deps: Deps): Promise<Response> {
     reminder: rec.reminder ? { on: true, hour: rec.reminder.hour } : { on: false },
     terms: { version: TERMS_VERSION, accepted: rec.terms?.version === TERMS_VERSION },
     voices: { ready: Boolean(ttsConfig(deps)) },
-    pinned: rec.pinned && summaries.some((t) => t.id === rec.pinned) ? rec.pinned : null,
+    ...arrangement(rec, new Set(summaries.map((t) => t.id))),
     access: {
       member,
       admin: isAdmin(deps.env, user.email),
@@ -496,18 +500,69 @@ async function joinWaitlist(deps: Deps, user: User, rec: UserRecord): Promise<bo
   return true;
 }
 
-/** Pins one lesson to the top (or unpins with id: null). */
-async function putPin(req: Request, user: User, deps: Deps): Promise<Response> {
-  const input = await body<{ id?: unknown }>(req);
-  const rec = await loadUser(deps, user);
-  if (input.id === null) delete rec.pinned;
-  else {
-    const id = String(input.id ?? "");
-    if (!/^[A-Za-z0-9]{1,40}$/.test(id) || !(await deps.store.get<Track>(user.id, `track:${id}`))) throw new HttpError(404, "That lesson wasn't found.");
-    rec.pinned = id;
+/** The priority lesson and the pinned ones, leaving out lessons that no longer exist. */
+function arrangement(rec: UserRecord, ids: Set<string>): { priority: string | null; pins: string[] } {
+  const priority = rec.priority && ids.has(rec.priority) ? rec.priority : null;
+  return { priority, pins: (rec.pins ?? []).filter((x) => ids.has(x) && x !== priority) };
+}
+
+const MAX_PINS = 20;
+
+/** Prioritize, pin, unpin, or move a pinned lesson up or down. Only one lesson is the priority. */
+async function arrange(req: Request, id: string, user: User, deps: Deps): Promise<Response> {
+  await loadTrack(deps, user, id);
+  const { action } = await body<{ action?: unknown }>(req);
+  const [rec, tracks] = await Promise.all([loadUser(deps, user), deps.store.list<Track>(user.id, "track:")]);
+  let { priority, pins } = arrangement(rec, new Set(tracks.map((t) => t.value.id)));
+  const at = pins.indexOf(id);
+  switch (action) {
+    case "prioritize":
+      // The old priority stays pinned, at the top of the pinned list.
+      pins = [...(priority && priority !== id ? [priority] : []), ...pins.filter((x) => x !== id)];
+      priority = id;
+      break;
+    case "unprioritize":
+      if (priority === id) {
+        priority = null;
+        pins = [id, ...pins];
+      }
+      break;
+    case "pin":
+      if (priority !== id && at < 0) {
+        if (pins.length >= MAX_PINS) throw new HttpError(400, `You can pin up to ${MAX_PINS} lessons. Unpin one first.`);
+        pins = [id, ...pins];
+      }
+      break;
+    case "unpin":
+      pins = pins.filter((x) => x !== id);
+      if (priority === id) priority = null;
+      break;
+    case "up":
+    case "down": {
+      const to = action === "up" ? at - 1 : at + 1;
+      if (at >= 0 && to >= 0 && to < pins.length) [pins[at], pins[to]] = [pins[to], pins[at]];
+      break;
+    }
+    default:
+      throw new HttpError(400, "Unknown action.");
   }
+  if (priority) rec.priority = priority;
+  else delete rec.priority;
+  if (pins.length) rec.pins = pins;
+  else delete rec.pins;
   await deps.store.put(user.id, "user", rec);
-  return json({ pinned: rec.pinned ?? null });
+  return json({ priority, pins });
+}
+
+/** The learner's own name for a lesson in their list. Empty puts the original title back. */
+async function rename(req: Request, id: string, user: User, deps: Deps): Promise<Response> {
+  const track = await loadTrack(deps, user, id);
+  const { name } = await body<{ name?: unknown }>(req);
+  const label = String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (label && label !== track.title) track.label = label;
+  else delete track.label;
+  await deps.store.put(user.id, `track:${id}`, track);
+  return json({ track: trackSummary(track) });
 }
 
 /** The early-access admin page: who's waiting, and who has been given access. */
