@@ -1069,3 +1069,177 @@
 :root[data-ui="b"] .tabs button.on {
   color: #fff;
 }
+
+/* ---------- small icons that open details ---------- */
+
+.pop {
+  position: relative;
+  flex: none;
+}
+.pop-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.pop-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.pop-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  display: grid;
+  gap: 10px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface-2);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  text-align: left;
+}
+:root[data-ui="b"] .pop-panel {
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(25, 23, 51, 0.16);
+}
+.pop-title {
+  font-size: 1.05rem;
+}
+.pop-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.pop-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.pop-text {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.pop-text svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 999px;
+  background: rgba(251, 146, 60, 0.14);
+  color: #fb923c;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+:root[data-ui="b"] .streak-chip {
+  color: #c2410c;
+}
+.streak-chip.off {
+  background: var(--tint-2);
+  color: var(--muted);
+}
+
+.desk-only {
+  display: none;
+}
+@media (min-width: 980px) {
+  .desk-only {
+    display: block;
+  }
+}
+
+.hello-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hello-row > span {
+  min-width: 0;
+}
+
+.due-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -12px 0 0;
+  color: var(--warn-text);
+  font-size: 0.92rem;
+}
+.due-line a {
+  color: var(--text);
+}
+
+.th-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.head-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.head-pill.warn {
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--warn-text);
+}
+:root[data-ui="b"] .head-pill.warn {
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.goal-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.goal-line b {
+  white-space: nowrap;
+}
+.goal-bar {
+  flex: 1;
+  margin-top: 0;
+}
+.goal-line small {
+  white-space: nowrap;
+}
+.goal-pop .pop-panel {
+  width: min(360px, calc(100vw - 32px));
+}
+.step-pos {
+  margin-top: -4px;
+}
+/* The goal panel already shows the progress; keep only the "what it's for" line. */
+.goal-pop .dream-head,
+.goal-pop .bar.big {
+  display: none;
+}

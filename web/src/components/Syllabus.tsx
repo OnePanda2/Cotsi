@@ -1,6 +1,8 @@
+import { BookOpen, CircleCheck, RotateCcw } from "lucide-react";
 import { useEffect } from "react";
 import type { Track } from "../types";
 import { type StepStatus, stepStatuses } from "../syllabus";
+import { useUi } from "../ui";
 
 export type Variant = "learn" | "revise" | "know";
 const LETTER: Record<Variant, string> = { learn: "l", revise: "r", know: "q" };
@@ -99,6 +101,7 @@ export function SyllabusPanel({
 
 /** One step of the syllabus: choose how to work through a topic, or open the hands-on build. */
 export function StepCard({ track, step, go }: { track: Track; step: StepStatus; go: (thread: string) => void }) {
+  const ui = useUi();
   const m = track.state.roadmap?.milestones.find((x) => x.n === step.n);
   const count = m?.topics?.length ?? 0;
   if (step.kind === "build") {
@@ -136,10 +139,17 @@ export function StepCard({ track, step, go }: { track: Track; step: StepStatus; 
   const k = step.kind === "topic" ? step.k : 0;
   return (
     <section className="card step-card">
-      <p className="kicker">
-        Milestone {step.n} · Topic {k} of {count}
-      </p>
+      {!ui && (
+        <p className="kicker">
+          Milestone {step.n} · Topic {k} of {count}
+        </p>
+      )}
       <h2>{step.title}</h2>
+      {ui && (
+        <p className="fine step-pos">
+          Milestone {step.n} · Topic {k} of {count}
+        </p>
+      )}
       {done ? (
         <>
           <p className="fine">✓ {VIA[done.via]}.</p>
@@ -165,15 +175,15 @@ export function StepCard({ track, step, go }: { track: Track; step: StepStatus; 
           )}
           <div className="ways">
             <button className="way" onClick={() => go(topicThread(step.n, k, "learn"))}>
-              <b>📘 Learn</b>
+              <b>{ui ? <><BookOpen size={17} aria-hidden="true" /> Learn</> : "📘 Learn"}</b>
               <small>A full lesson, step by step, from the basics.</small>
             </button>
             <button className="way" onClick={() => go(topicThread(step.n, k, "revise"))}>
-              <b>🔁 Revise</b>
+              <b>{ui ? <><RotateCcw size={17} aria-hidden="true" /> Revise</> : "🔁 Revise"}</b>
               <small>A quick run-through, then a 4-question test.</small>
             </button>
             <button className="way" onClick={() => go(topicThread(step.n, k, "know"))}>
-              <b>✅ I already know this</b>
+              <b>{ui ? <><CircleCheck size={17} aria-hidden="true" /> I already know this</> : "✅ I already know this"}</b>
               <small>Straight to the test. 3 of 4 right to pass.</small>
             </button>
           </div>

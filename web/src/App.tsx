@@ -18,6 +18,7 @@ import { Settings } from "./pages/Settings";
 import { TrackPage } from "./pages/TrackPage";
 import { getItem, removeItem, setItem } from "./storage";
 import { UiSwitcher } from "./components/UiSwitcher";
+import { StreakChip } from "./components/StreakChip";
 import { NewSheet, TabBar } from "./components/TabBar";
 import { useUi } from "./ui";
 import { Plus, Settings as SettingsIcon } from "lucide-react";
@@ -112,14 +113,19 @@ function Shell({ children }: { children: ReactNode }) {
             </svg>
           </button>
           <Brand />
-          {ui === "c" && (
+          {ui && (
             <span className="top-actions">
-              <button className="btn small top-new" onClick={() => setSheet(true)}>
-                <Plus size={18} aria-hidden="true" /> New
-              </button>
-              <Link className="icon-btn" to="/settings" aria-label="Settings" title="Settings">
-                <SettingsIcon size={20} aria-hidden="true" />
-              </Link>
+              <StreakChip />
+              {ui === "c" && (
+                <>
+                  <button className="btn small top-new" onClick={() => setSheet(true)}>
+                    <Plus size={18} aria-hidden="true" /> New
+                  </button>
+                  <Link className="icon-btn" to="/settings" aria-label="Settings" title="Settings">
+                    <SettingsIcon size={20} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
             </span>
           )}
         </header>

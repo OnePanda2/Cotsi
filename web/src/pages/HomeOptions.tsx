@@ -1,10 +1,9 @@
-import { Bell, ChevronRight, Flame, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMe } from "../App";
 import { KIND, type Kind, KindIcon } from "../components/Kinds";
 import { NotReady } from "../components/NotReady";
-import { ReminderControl } from "../components/Reminders";
+import { StreakChip } from "../components/StreakChip";
 import type { Me } from "../types";
 import type { Ui } from "../ui";
 
@@ -27,62 +26,11 @@ const pct = (t: Track) => (t.total ? Math.round((t.done / t.total) * 100) : 0);
 const isDue = (t: Track, today: string) => Boolean(t.nextReviewAt && t.nextReviewAt <= today && t.kind !== "job");
 const recent = (me: Me) => [...me.tracks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-function weekday(day: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "narrow" });
-}
-
 function Bar({ value, label }: { value: number; label: string }) {
   return (
     <span className="pbar" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
       <i style={{ width: `${Math.max(value, 3)}%` }} />
     </span>
-  );
-}
-
-/** The streak, with the week as dots; reminders sit one tap away instead of always open. */
-function Streak({ me, compact = false }: { me: Me; compact?: boolean }) {
-  const [remind, setRemind] = useState(false);
-  const s = me.streak;
-  if (!s || me.ai?.ready === false || me.tracks.length === 0) return null;
-  const line = s.doneToday ? "You've learned today. See you tomorrow." : s.current > 0 ? "Learn something today to keep it going." : "Learn something today to start one.";
-  return (
-    <section className={`streak2${compact ? " compact" : ""}${s.doneToday ? " done" : ""}`} aria-label="Your learning streak">
-      <div className="streak2-top">
-        <span className={`streak2-flame${s.current > 0 ? "" : " off"}`} aria-hidden="true">
-          <Flame size={compact ? 20 : 24} strokeWidth={2} />
-        </span>
-        <span className="grow">
-          <b>{s.current > 0 ? `${s.current}-day streak` : "Start a streak"}</b>
-          <small>
-            {line}
-            {s.best > 1 ? ` Best: ${s.best} days.` : ""}
-          </small>
-        </span>
-        <button
-          type="button"
-          className={`icon-btn${remind ? " on" : ""}`}
-          aria-expanded={remind}
-          aria-label="Daily reminder"
-          title="Daily reminder"
-          onClick={() => setRemind(!remind)}
-        >
-          <Bell size={18} aria-hidden="true" />
-        </button>
-      </div>
-      <ol className="week2" aria-label="The last 7 days">
-        {s.week.map((d) => (
-          <li key={d.day} className={d.on ? "on" : ""} aria-label={`${d.day}: ${d.on ? "learned" : "no lesson"}`}>
-            <i aria-hidden="true" />
-            <span aria-hidden="true">{weekday(d.day)}</span>
-          </li>
-        ))}
-      </ol>
-      {remind && (
-        <div className="streak2-remind">
-          <ReminderControl compact />
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -114,9 +62,12 @@ function HomeA({ me }: { me: Me }) {
   const tracks = recent(me);
   return (
     <div className="home ha">
-      <header className="hello">
-        <h1>{first ? `Hi ${first}` : "Welcome back"}</h1>
-        <p className="lede small">{tracks.length ? "Pick up where you left off, or start something new." : "What would you like to learn first?"}</p>
+      <header className="hello hello-row">
+        <span>
+          <h1>{first ? `Hi ${first}` : "Welcome back"}</h1>
+          <p className="lede small">{tracks.length ? "Pick up where you left off, or start something new." : "What would you like to learn first?"}</p>
+        </span>
+        <StreakChip className="desk-only" />
       </header>
       <NotReady />
       {tracks.length > 0 && (
@@ -143,7 +94,6 @@ function HomeA({ me }: { me: Me }) {
         <h2 className="sec-title">Start something new</h2>
         <StartList variant="rows" />
       </section>
-      <Streak me={me} />
       <Usage me={me} />
     </div>
   );
@@ -153,19 +103,14 @@ function HomeA({ me }: { me: Me }) {
 function HomeB({ me }: { me: Me }) {
   const first = me.user.name.split(" ")[0];
   const tracks = recent(me);
-  const s = me.streak;
   return (
     <div className="home hb">
-      <header className="hello hb-hello">
+      <header className="hello hello-row">
         <span>
           <h1>{first ? `Hi ${first}!` : "Hi there!"}</h1>
           <p className="lede small">What shall we learn today?</p>
         </span>
-        {s && s.current > 0 && (
-          <span className="streak-badge" title={`${s.current}-day streak`}>
-            <Flame size={18} aria-hidden="true" /> {s.current}
-          </span>
-        )}
+        <StreakChip className="desk-only" />
       </header>
       <NotReady />
       {tracks.length > 0 && (
@@ -199,7 +144,6 @@ function HomeB({ me }: { me: Me }) {
         <h2 className="sec-title">Start something new</h2>
         <StartList variant="tiles" />
       </section>
-      <Streak me={me} />
       <Usage me={me} />
     </div>
   );
@@ -219,12 +163,15 @@ function HomeC({ me }: { me: Me }) {
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
     <div className="home hc">
-      <header className="hello">
-        <small className="hc-date">{date}</small>
-        <h1>
-          {greeting()}
-          {first ? `, ${first}` : ""}
-        </h1>
+      <header className="hello hello-row">
+        <span>
+          <small className="hc-date">{date}</small>
+          <h1>
+            {greeting()}
+            {first ? `, ${first}` : ""}
+          </h1>
+        </span>
+        <StreakChip className="desk-only" />
       </header>
       <NotReady />
       {next ? (
@@ -247,23 +194,17 @@ function HomeC({ me }: { me: Me }) {
           <StartList variant="pills" />
         </section>
       )}
-      {(due.length > 0 || me.streak) && (
-        <div className="hc-row">
-          {due.length > 0 && (
-            <section className="due-card" aria-label="Reviews due">
-              <b>
-                <RotateCcw size={18} aria-hidden="true" /> {due.length === 1 ? "1 review due" : `${due.length} reviews due`}
-              </b>
-              <small>5 minutes each. A quick quiz makes it stick.</small>
-              {due.map((t) => (
-                <Link key={t.id} className="due-link" to={`/t/${t.id}?thread=${reviewThread(me.today)}`}>
-                  {t.title} <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-              ))}
-            </section>
-          )}
-          <Streak me={me} compact />
-        </div>
+      {due.length > 0 && (
+        <p className="due-line">
+          <RotateCcw size={16} aria-hidden="true" /> Review due:{" "}
+          {due.map((t, i) => (
+            <span key={t.id}>
+              {i ? ", " : ""}
+              <Link to={`/t/${t.id}?thread=${reviewThread(me.today)}`}>{t.title}</Link>
+            </span>
+          ))}{" "}
+          <small>· 5 minutes</small>
+        </p>
       )}
       {rest.length > 0 && (
         <section>

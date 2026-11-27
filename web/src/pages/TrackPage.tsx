@@ -9,7 +9,8 @@ import { DREAMS, dreamInfo } from "../dreams";
 import { hasTopics, readinessPct } from "../syllabus";
 import type { DreamKind, Track } from "../types";
 import { reviewThread } from "./Home";
-import { ArrowLeft, Check, Download, Hammer, ListTree, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Download, Hammer, Info, ListTree, RotateCcw, Target, Trash2, Trophy } from "lucide-react";
+import { Popover } from "../components/Popover";
 import { MoreMenu } from "../components/MoreMenu";
 import { type Ui, useUi } from "../ui";
 
@@ -146,6 +147,31 @@ function DreamProgress({ pct, count, unit }: { pct: number; count: string; unit:
   );
 }
 
+/** Options: job-readiness as one slim line; the goal, the capstone and what it's for open on tap. */
+function GoalChip({ pct, count, outcome, capstone }: { pct: number; count: string; outcome: string; capstone: string }) {
+  return (
+    <div className="goal-line">
+      <b>{pct}% job-ready</b>
+      <span className="pbar goal-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Job-ready">
+        <i style={{ width: `${Math.max(pct, 3)}%` }} />
+      </span>
+      <small>{count}</small>
+      <Popover className="goal-pop" label="Your goal and what it's for" trigger={<Info size={18} aria-hidden="true" />}>
+        <b className="pop-title">Your goal</b>
+        <p className="pop-text">
+          <Target size={15} aria-hidden="true" /> {outcome}
+        </p>
+        <p className="pop-text">
+          <Trophy size={15} aria-hidden="true" /> Capstone: {capstone}
+        </p>
+        <div className="pop-section">
+          <DreamProgress pct={pct} count={count} unit="topic" />
+        </div>
+      </Popover>
+    </div>
+  );
+}
+
 type Nav = {
   thread: string;
   setThread: (t: string) => void;
@@ -157,6 +183,7 @@ type Nav = {
 function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
   const { thread, setThread, step, setStep } = nav;
   const [open, setOpen] = useState(false);
+  const ui = useUi();
   const roadmap = track.state.roadmap!;
   const statuses = statusesOf(track);
   const topic = parseTopicThread(thread);
@@ -185,10 +212,21 @@ function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
       </div>
       {thread === "plan" && (
         <section className="roadmap">
-          <p className="fine">
-            🎯 {roadmap.outcome} · 🏆 {roadmap.capstone}
-          </p>
-          <DreamProgress pct={readinessPct(roadmap.milestones, track.job ?? {})} count={`${done} of ${statuses.length} steps`} unit="topic" />
+          {ui ? (
+            <GoalChip
+              pct={readinessPct(roadmap.milestones, track.job ?? {})}
+              count={`${done} of ${statuses.length} steps`}
+              outcome={roadmap.outcome}
+              capstone={roadmap.capstone}
+            />
+          ) : (
+            <>
+              <p className="fine">
+                🎯 {roadmap.outcome} · 🏆 {roadmap.capstone}
+              </p>
+              <DreamProgress pct={readinessPct(roadmap.milestones, track.job ?? {})} count={`${done} of ${statuses.length} steps`} unit="topic" />
+            </>
+          )}
           {shown ? (
             <StepCard track={track} step={shown} go={setThread} />
           ) : (
@@ -505,7 +543,14 @@ export function TrackPage() {
             <ArrowLeft size={20} aria-hidden="true" />
           </Link>
           {ui === "c" && track && !isJob && <span className="th-title">{track.title}</span>}
-          {track && <MoreMenu items={menu} />}
+          <span className="th-actions">
+            {due && (
+              <Link className="head-pill warn" to={`/t/${id}?thread=${reviewThread(me!.today)}`} title="A review is due: a 5-minute quiz">
+                <RotateCcw size={15} aria-hidden="true" /> Review
+              </Link>
+            )}
+            {track && <MoreMenu items={menu} />}
+          </span>
         </div>
       ) : (
         <div className="track-head">
@@ -530,11 +575,6 @@ export function TrackPage() {
           {due && !ui && (
             <Link className="notice calm" to={`/t/${id}?thread=${reviewThread(me!.today)}`}>
               🔁 A review is due. Take the 5-minute quiz →
-            </Link>
-          )}
-          {due && ui && (
-            <Link className="due-strip" to={`/t/${id}?thread=${reviewThread(me!.today)}`}>
-              <RotateCcw size={16} aria-hidden="true" /> Review due · take the 5-minute quiz
             </Link>
           )}
           {track.state.cards?.length && !isJob && !ui ? (
