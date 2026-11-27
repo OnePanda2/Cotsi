@@ -8,6 +8,8 @@ import { COMET } from "./comet";
 import type { Game, GameDef, GameId } from "./common";
 import { ORBIT } from "./orbit";
 import { RUNNER } from "./runner";
+import { Repeat2, Trophy, X } from "lucide-react";
+import { useUi } from "../ui";
 
 // The side game beside a lesson in listening mode. It plays while Cotsi reads and waits while it's
 // the learner's turn. A run is the points scored before a miss; the best run is the high score,
@@ -115,8 +117,11 @@ export function GamePanel({ running, waitingNote, onHide }: { running: boolean; 
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
   const [showBoard, setShowBoard] = useState(false);
+  const ui = useUi();
+  // Options: one "Change game" button; the game pauses while the list of games is open.
+  const [choosing, setChoosing] = useState(false);
   const runningRef = useRef(running);
-  runningRef.current = running;
+  runningRef.current = running && !choosing;
   const idRef = useRef(id);
   idRef.current = id;
 
@@ -255,6 +260,97 @@ export function GamePanel({ running, waitingNote, onHide }: { running: boolean; 
     const r = e.currentTarget.getBoundingClientRect();
     game.current?.pointer?.(type, e.clientX - r.left, e.clientY - r.top, r.width, r.height);
   };
+
+  if (ui) {
+    return (
+      <section className={`gp gp2${choosing ? " choosing" : ""}`} aria-label="Side game">
+        <div className="gp-head2">
+          <span className="gp-now">
+            <span aria-hidden="true">{def.icon}</span> {def.name}
+          </span>
+          <span className="gp-score" title="This run · your best">
+            {score} <small>· best {best}</small>
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Leaderboard"
+            title="Leaderboard"
+            onClick={() => {
+              setShowBoard(true);
+              void loadBoard(id);
+            }}
+          >
+            <Trophy size={18} aria-hidden="true" />
+          </button>
+          <button type="button" className="icon-btn" onClick={onHide} aria-label="Hide game" title="Hide game">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="gp-stage" ref={stage}>
+          <canvas
+            ref={canvas}
+            aria-label={`${def.name}. ${def.help}`}
+            role="img"
+            onPointerDown={pointer("down")}
+            onPointerMove={pointer("move")}
+            onPointerUp={pointer("up")}
+          />
+          {flash && <div className={`gp-flash${flash.good ? " good" : ""}`}>{flash.text}</div>}
+          {!running && !choosing && (
+            <div className="gp-wait">
+              <b>Paused</b>
+              <small>{waitingNote}</small>
+            </div>
+          )}
+          {choosing && (
+            <div className="gp-menu" role="dialog" aria-label="Choose a game">
+              <b>Choose a game</b>
+              <ul>
+                {GAMES.map((g) => (
+                  <li key={g.id}>
+                    <button
+                      type="button"
+                      className={g.id === id ? "on" : ""}
+                      aria-pressed={g.id === id}
+                      onClick={() => {
+                        setId(g.id);
+                        setChoosing(false);
+                      }}
+                    >
+                      <span className="gp-menu-icon" aria-hidden="true">
+                        {g.icon}
+                      </span>
+                      <span>
+                        <b>{g.name}</b>
+                        <small>{g.help.split(" · ")[0]}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <small className="gp-soon">More games soon.</small>
+            </div>
+          )}
+        </div>
+        <div className="gp-foot2">
+          <p className="gp-help">{def.help}</p>
+          <button type="button" className="btn small ghost gp-change" onClick={() => setChoosing(!choosing)}>
+            {choosing ? (
+              <>
+                <X size={16} aria-hidden="true" /> Back to the game
+              </>
+            ) : (
+              <>
+                <Repeat2 size={16} aria-hidden="true" /> Change game
+              </>
+            )}
+          </button>
+        </div>
+        {showBoard && createPortal(<Leaderboard def={def} board={board} onClose={() => setShowBoard(false)} />, document.body)}
+      </section>
+    );
+  }
 
   return (
     <section className="gp" aria-label="Side game">

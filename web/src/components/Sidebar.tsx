@@ -68,9 +68,11 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
         <NavLink to="/" end>
           {ui ? <House size={20} aria-hidden="true" /> : <span aria-hidden="true">🏠</span>} Home
         </NavLink>
-        <NavLink to="/settings">
-          {ui ? <Settings size={20} aria-hidden="true" /> : <span aria-hidden="true">⚙️</span>} Settings
-        </NavLink>
+        {!ui && (
+          <NavLink to="/settings">
+            <span aria-hidden="true">⚙️</span> Settings
+          </NavLink>
+        )}
       </nav>
       <h2 className="label side-label">Your lessons</h2>
       {tracks.length ? (
@@ -87,7 +89,21 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
                 )}
                 <span className="side-text">
                   <b>{t.title}</b>
-                  <small>{progress(t)}</small>
+                  {ui ? (
+                    <span
+                      className="side-bar"
+                      role="progressbar"
+                      aria-valuenow={t.total ? Math.round((t.done / t.total) * 100) : 0}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={progress(t)}
+                      title={progress(t)}
+                    >
+                      <i style={{ width: `${t.total ? Math.max(4, Math.round((t.done / t.total) * 100)) : 4}%` }} />
+                    </span>
+                  ) : (
+                    <small>{progress(t)}</small>
+                  )}
                 </span>
               </Link>
               <button className="side-del" aria-label={`Delete ${t.title}`} title="Delete" disabled={busy === t.id} onClick={() => void remove(t)}>
@@ -108,7 +124,15 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
       ) : (
         <p className="fine side-empty">Your lessons will show up here.</p>
       )}
-      {me && <p className="side-user">{me.user.name || me.user.email}</p>}
+      {me && !ui && <p className="side-user">{me.user.name || me.user.email}</p>}
+      {me && ui && (
+        <div className="side-foot">
+          <span className="side-name">{me.user.name || me.user.email}</span>
+          <NavLink className="icon-btn" to="/settings" aria-label="Settings" title="Settings">
+            <Settings size={20} aria-hidden="true" />
+          </NavLink>
+        </div>
+      )}
     </aside>
   );
 }

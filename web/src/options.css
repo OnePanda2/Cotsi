@@ -1243,3 +1243,226 @@
 .goal-pop .bar.big {
   display: none;
 }
+
+/* ---------- left panel: names with a thin progress line; settings by your name ---------- */
+
+.side-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--tint-3);
+  overflow: hidden;
+}
+.side-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.side-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: auto 8px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.side-foot .icon-btn.active {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- home without "continue learning" ---------- */
+
+.due-line {
+  margin: 0;
+}
+.home-hint {
+  margin: 0;
+}
+@media (min-width: 980px) {
+  .home-hint {
+    display: none;
+  }
+}
+.start-big {
+  display: grid;
+  gap: 12px;
+}
+.start-big .start-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: radial-gradient(120% 160% at 0% 0%, var(--k-soft), transparent 55%), var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.start-big .start-item:hover {
+  border-color: var(--k);
+}
+.start-big .kind-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+}
+.start-big b {
+  font: 400 1.35rem / 1.2 var(--serif);
+}
+
+/* ---------- game: one "Change game" button ---------- */
+
+.gp-head2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gp-head2 .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+.gp-now {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.gp-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gp-score small {
+  font-weight: 500;
+}
+.gp-foot2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gp-foot2 .gp-help {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.btn.small.gp-change {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  gap: 6px;
+}
+.gp-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(7, 6, 11, 0.9);
+  overflow-y: auto;
+  color: #f4f2fb;
+}
+.gp-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.gp-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f2fb;
+  text-align: left;
+  cursor: pointer;
+}
+.gp-menu button.on {
+  border-color: #a78bfa;
+  background: rgba(124, 106, 247, 0.2);
+}
+.gp-menu button span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.gp-menu small {
+  color: #a7a2ba;
+  font-size: 0.74rem;
+}
+.gp-menu-icon {
+  font-size: 1.5rem;
+}
+.gp-menu .gp-soon {
+  text-align: center;
+}
+.listen-game.icon-only {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* The game always sits on its own dark panel, whatever the page's theme. */
+:root[data-ui="b"] .game-dock {
+  color-scheme: dark;
+  --text: #f4f2fb;
+  --text-2: #d9d4ec;
+  --muted: #a7a2ba;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --tint-1: rgba(255, 255, 255, 0.03);
+  --tint-2: rgba(255, 255, 255, 0.04);
+  --tint-3: rgba(255, 255, 255, 0.08);
+  --surface: #110f18;
+  --surface-2: #181523;
+  color: var(--text);
+}
+:root[data-ui="b"] .game-dock .btn.ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f4f2fb;
+}
+
+/* Phones: the game list shows names only, two by two. */
+@media (max-width: 600px) {
+  .gp-menu {
+    align-content: start;
+    gap: 8px;
+    padding: 10px;
+  }
+  .gp-menu ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .gp-menu button {
+    padding: 8px 10px;
+  }
+  .gp-menu button small,
+  .gp-menu .gp-soon {
+    display: none;
+  }
+  .gp-menu-icon {
+    font-size: 1.25rem;
+  }
+}

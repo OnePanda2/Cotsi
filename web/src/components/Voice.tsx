@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Gamepad2 } from "lucide-react";
+import { useUi } from "../ui";
 import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import { GROUP_LABEL, reader, type ReaderState, type Voice, type VoiceGroup, voiceOrDefault } from "../speech";
@@ -138,6 +140,7 @@ export function ListenBar({
   const s = useReader();
   const speaking = s.status === "speaking";
   const active = voicesOn && s.status !== "idle" && !s.key?.startsWith("preview:");
+  const ui = useUi();
   return (
     <div className="listen-bar" role="group" aria-label="Read aloud">
       {!voicesOn ? (
@@ -174,12 +177,19 @@ export function ListenBar({
         </div>
       )}
       {onGame && (
-        <button type="button" className={`listen-game${game ? " on" : ""}`} onClick={onGame} aria-pressed={game}>
-          🎮 <span>{game ? "Hide game" : "Play while you listen"}</span>
+        <button
+          type="button"
+          className={`listen-game${game ? " on" : ""}${ui && game ? " icon-only" : ""}`}
+          onClick={onGame}
+          aria-pressed={game}
+          aria-label={game ? "Hide game" : "Play while you listen"}
+          title={game ? "Hide game" : "Play while you listen"}
+        >
+          {ui ? <Gamepad2 size={18} aria-hidden="true" /> : "🎮"} {!(ui && game) && <span>{game ? "Hide game" : "Play while you listen"}</span>}
         </button>
       )}
       {voicesOn && s.error && <span className="listen-error">{s.error}</span>}
-      {voicesOn && active && <span className="listen-tip">Tip: tap any sentence to hear it from there.</span>}
+      {voicesOn && active && !ui && <span className="listen-tip">Tip: tap any sentence to hear it from there.</span>}
     </div>
   );
 }
