@@ -175,6 +175,10 @@ export type Env = {
   memberEmails: string[];
   /** Shown to signed-in learners who aren't on the members list. */
   membersOnlyMessage: string;
+  /** Lowercase emails that can open the early-access admin page (and always have access). */
+  adminEmails: string[];
+  /** The early-access sign-up script (Google Sheet). People who sign in without access are added to it. Empty: off. */
+  waitlistUrl: string;
   /** OpenAI key for natural read-aloud voices. Empty: listening mode shows "coming soon". */
   openaiApiKey: string;
   ttsModel: string;

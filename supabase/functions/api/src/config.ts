@@ -40,6 +40,18 @@ export function readEnv(get: (name: string) => string | undefined): Env {
     googleTtsApiKey: (get("GOOGLE_TTS_API_KEY") ?? "").trim(),
     membersOnlyMessage:
       get("COTSI_MEMBERS_ONLY_MESSAGE") ||
-      "Cotsi is open to founding members first. Your account is ready, and lessons and CV analysis unlock as soon as your founding spot is confirmed. Get a spot at early.siddheshthapa.com/cotsi",
+      "Cotsi is open to testers first. You're on the early access list, and you'll get an email when your access is ready.",
+    // Who can open the early-access admin page. Defaults to Cotsi's owner (the contact on the Terms page).
+    adminEmails: (get("COTSI_ADMINS") || "siddeshthapa02@gmail.com")
+      .split(/[\s,;]+/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+    // The early-access page's sign-up script (early-access repo, projects.json → form_endpoint).
+    // Set COTSI_WAITLIST_URL to "off" to stop adding people to the sheet.
+    waitlistUrl: (() => {
+      const v = (get("COTSI_WAITLIST_URL") ?? "").trim();
+      if (v === "off") return "";
+      return v || "https://script.google.com/macros/s/AKfycbwoM-VrGDlqSl6OBUr0QPmmoAdJ5zd1QXqPkKgBTyP4wMiyhWf_YIDXv_j7UlkEGeZkjQ/exec";
+    })(),
   };
 }

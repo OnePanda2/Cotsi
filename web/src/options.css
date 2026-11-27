@@ -1615,3 +1615,83 @@ p.opt-row > svg {
 :root[data-ui="c"][data-theme="light"] ::highlight(cotsi-sentence) {
   background-color: rgba(106, 86, 232, 0.16);
 }
+
+/* ---------- the early-access waiting page and the admin list ---------- */
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 620px;
+  margin: 24px auto 0;
+}
+.wait-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+}
+.waiting h1 {
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+}
+.waiting .lede b {
+  color: var(--text);
+}
+.wait-what {
+  gap: 14px;
+}
+.wait-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wait-row .grow small {
+  color: var(--muted);
+}
+.wait-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin {
+  display: grid;
+  gap: 18px;
+  max-width: 820px;
+  margin: 8px auto 0;
+}
+.admin header .lede {
+  margin-top: 6px;
+}
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.people li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.people .grow {
+  min-width: 200px;
+}
+.people .grow small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.people .btn.small {
+  gap: 6px;
+  text-decoration: none;
+}
+.people li.fresh {
+  border-radius: 12px;
+}

@@ -8,6 +8,10 @@ export function Privacy() {
       <h2>What Cotsi stores</h2>
       <ul>
         <li>Your Google name and email, to sign you in, and when you accepted the <Link to="/terms">Terms of Use</Link>.</li>
+        <li>
+          If you sign in before your access is ready, your name and email go on Cotsi's early-access list (a private Google Sheet that only
+          Cotsi's maker can see), so you can be let in and told when it's your turn.
+        </li>
         <li>Your lessons, answers and progress, so you can continue where you left off, and the days you learned, for your streak.</li>
         <li>If you choose one: the goal you're working towards (for example, a bike), shown on your progress bar and in reminders.</li>
         <li>

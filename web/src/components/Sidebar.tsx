@@ -4,7 +4,7 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import logoUrl from "../assets/cotsi-logo.svg";
 import type { Me } from "../types";
-import { House, Plus, Settings } from "lucide-react";
+import { House, Plus, Settings, Users } from "lucide-react";
 import { useUi } from "../ui";
 import { KindIcon } from "./Kinds";
 
@@ -133,6 +133,11 @@ export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => vo
       {me && ui && (
         <div className="side-foot">
           <span className="side-name">{me.user.name || me.user.email}</span>
+          {me.access?.admin && (
+            <NavLink className="icon-btn" to="/admin" aria-label="Early access list" title="Early access list">
+              <Users size={20} aria-hidden="true" />
+            </NavLink>
+          )}
           <NavLink className="icon-btn" to="/settings" aria-label="Settings" title="Settings">
             <Settings size={20} aria-hidden="true" />
           </NavLink>

@@ -37,6 +37,8 @@ export type Me = {
   dream?: Dream | null;
   reminder?: { on: boolean; hour?: number };
   terms?: { version: string; accepted: boolean };
+  /** member: can use Cotsi; admin: can open the early-access page; waitlist: their place while waiting. */
+  access?: { member: boolean; admin: boolean; waitlist: { position: number | null } | null };
 };
 
 export type DreamKind = "laptop" | "bike" | "car" | "home" | "family" | "travel" | "savings" | "other";

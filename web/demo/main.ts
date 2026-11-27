@@ -46,11 +46,38 @@ if (!store.data.size) {
   store.data.set("preview\u0000streak", { days: [day(-2), day(-1)], best: 3 });
 }
 
+// A few people on the early-access list, so the admin page has something to show.
+if (!store.data.has("_global\u0000preview-waitlist")) {
+  const people = [
+    ["waitpriya001", "Priya Kulkarni", "priya.k@example.com", 1],
+    ["waitarjun002", "Arjun Mehta", "arjun.mehta@example.com", 2],
+    ["waitsneha003", "Sneha Patil", "sneha.p@example.com", 4],
+  ] as const;
+  for (const [id, name, email, daysAgo] of people) {
+    const at = new Date(Date.now() - daysAgo * 86400000).toISOString();
+    store.data.set(`${id}\u0000user`, { email, name, prefs: { style: "characters", shows: "", visuals: true }, createdAt: at, waitlist: { at, synced: true } });
+    store.data.set(`_global\u0000wait:${id}`, { email, name, at });
+  }
+  store.data.set("_global\u0000preview-waitlist", true);
+}
+
 const env = readEnv(() => undefined);
 env.dailyBudgetUsd = 1000;
 env.userDailyUsd = 1000;
 env.jobAnalysesPerDay = 1000;
 env.memberEmails = ["*"];
+// The preview's sample learner can open the early-access admin page.
+env.adminEmails = ["riya@example.com"];
+env.waitlistUrl = "https://preview.sheet/exec";
+// To see what someone without access sees: localStorage "cotsi:preview-waiting" = "1".
+try {
+  if (localStorage.getItem("cotsi:preview-waiting") === "1") {
+    env.memberEmails = [];
+    env.adminEmails = [];
+  }
+} catch {
+  // storage unavailable
+}
 
 // Natural voices: a stand-in for OpenAI that returns a short silent clip.
 env.openaiApiKey = "preview";
@@ -97,6 +124,7 @@ const deps = {
   env,
   store,
   ttsFetch: fakeSpeech,
+  waitlistFetch: (() => Promise.resolve(Response.json({ ok: true, status: "added", position: 23 }))) as typeof fetch,
   claude: makeMockClaude(10, 900),
   verifyToken: (token: string) =>
     Promise.resolve(token.startsWith("dev:") ? { id: "preview", email: "riya@example.com", name: "Riya Sharma" } : null),

@@ -96,6 +96,8 @@ export type Deps = {
   pushFetch?: typeof fetch;
   /** How read-aloud reaches OpenAI (tests and the preview pass a fake). */
   ttsFetch?: typeof fetch;
+  /** How sign-ups reach the early-access sheet (tests and the preview pass a fake). */
+  waitlistFetch?: typeof fetch;
 };
 
 type UserRecord = {
@@ -111,7 +113,14 @@ type UserRecord = {
   reminder?: { hour: number };
   /** Which version of the Terms of Use they accepted, and when. */
   terms?: { version: string; at: string };
+  /** Given access from the early-access admin page (on top of the COTSI_MEMBERS list). */
+  access?: { granted: string };
+  /** Signed in before having access: when they joined the early-access list, and their place on it. */
+  waitlist?: { at: string; synced?: boolean; position?: number; tried?: string };
 };
+
+/** A person on the waiting list or given access, kept under the site-wide user so the admin page can list them. */
+type ListEntry = { email: string; name: string; at: string };
 
 /** Bump when the Terms of Use change in a way learners must accept again (matches web/src/pages/Terms.tsx). */
 export const TERMS_VERSION = "2026-11-16";
@@ -234,6 +243,16 @@ export function isMember(memberEmails: string[], email: string): boolean {
   return e !== "" && memberEmails.includes(e);
 }
 
+export function isAdmin(env: Env, email: string): boolean {
+  const e = email.trim().toLowerCase();
+  return e !== "" && env.adminEmails.includes(e);
+}
+
+/** Testers (COTSI_MEMBERS), people given access on the admin page, and admins. */
+function hasAccess(env: Env, email: string, rec: Pick<UserRecord, "access">): boolean {
+  return isMember(env.memberEmails, email) || Boolean(rec.access) || isAdmin(env, email);
+}
+
 type Access = { ready: true } | { ready: false; message: string; code: "not_ready" | "members_only" | "terms" };
 
 /** Whether this learner can use the AI right now, and what to tell them if not. */
@@ -242,7 +261,7 @@ function aiAccess(deps: Deps, user: User, rec: UserRecord): Access {
   if (rec.terms?.version !== TERMS_VERSION) {
     return { ready: false, message: "Please read and accept the Terms of Use to start learning.", code: "terms" };
   }
-  if (!isMember(deps.env.memberEmails, user.email)) {
+  if (!hasAccess(deps.env, user.email, rec)) {
     return { ready: false, message: deps.env.membersOnlyMessage, code: "members_only" };
   }
   return { ready: true };
@@ -370,6 +389,8 @@ async function route(req: Request, path: string, url: URL, user: User, deps: Dep
   if (m === "GET" && path === "/game/board") return getBoard(url, user, deps);
   if (m === "PUT" && path === "/dream") return putDream(req, user, deps);
   if (m === "PUT" && path === "/terms") return putTerms(req, user, deps);
+  if (m === "GET" && path === "/admin/access") return getAdmin(user, deps);
+  if (m === "POST" && path === "/admin/access") return postAdmin(req, user, deps);
   if (m === "GET" && path === "/push/key") return json({ key: (await vapidKeys(deps)).publicKey });
   if (m === "PUT" && path === "/push") return putPush(req, user, deps);
   if (m === "DELETE" && path === "/push") return deletePush(user, deps);
@@ -399,10 +420,14 @@ async function getMe(url: URL, user: User, deps: Deps): Promise<Response> {
     deps.store.get<Streak>(user.id, "streak"),
   ]);
   const tz = validTz(url.searchParams.get("tz"));
+  let changed = false;
   if (tz && tz !== rec.tz) {
     rec.tz = tz;
-    await deps.store.put(user.id, "user", rec);
+    changed = true;
   }
+  const member = hasAccess(deps.env, user.email, rec);
+  if (!member) changed = (await joinWaitlist(deps, user, rec)) || changed;
+  if (changed) await deps.store.put(user.id, "user", rec);
   const summaries = tracks
     .map((t) => trackSummary(t.value))
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
@@ -421,13 +446,104 @@ async function getMe(url: URL, user: User, deps: Deps): Promise<Response> {
     reminder: rec.reminder ? { on: true, hour: rec.reminder.hour } : { on: false },
     terms: { version: TERMS_VERSION, accepted: rec.terms?.version === TERMS_VERSION },
     voices: { ready: Boolean(ttsConfig(deps)) },
+    access: {
+      member,
+      admin: isAdmin(deps.env, user.email),
+      waitlist: member || !rec.waitlist ? null : { position: rec.waitlist.position ?? null },
+    },
   });
+}
+
+/**
+ * Someone signed in without access: put them on the waiting list here, and on the Cotsi tab of the
+ * early-access sheet (the same list as early.siddheshthapa.com/cotsi, which also emails the owner).
+ * Returns true when their record changed. A failed send is retried at most once an hour.
+ */
+async function joinWaitlist(deps: Deps, user: User, rec: UserRecord): Promise<boolean> {
+  const at = now(deps);
+  let changed = false;
+  if (!rec.waitlist) {
+    rec.waitlist = { at: at.toISOString() };
+    await deps.store.put(GLOBAL_USER, `wait:${user.id}`, { email: rec.email || user.email, name: rec.name, at: rec.waitlist.at } satisfies ListEntry);
+    changed = true;
+  }
+  const w = rec.waitlist;
+  const url = deps.env.waitlistUrl;
+  if (w.synced || !url || (w.tried && at.getTime() - Date.parse(w.tried) < 3600_000)) return changed;
+  w.tried = at.toISOString();
+  try {
+    const body = new URLSearchParams({
+      project: "cotsi",
+      project_name: "Cotsi",
+      email: rec.email || user.email,
+      name: rec.name,
+      ref: "signed in on Cotsi",
+      page: "cotsi.siddheshthapa.com",
+    });
+    const res = await (deps.waitlistFetch ?? fetch)(url, { method: "POST", body, redirect: "follow", signal: AbortSignal.timeout(8000) });
+    const data = (await res.json()) as { ok?: boolean; position?: number; error?: string };
+    if (data.ok) {
+      w.synced = true;
+      if (typeof data.position === "number") w.position = data.position;
+    } else console.error("waitlist", data.error);
+  } catch (e) {
+    console.error("waitlist", e);
+  }
+  return true;
+}
+
+/** The early-access admin page: who's waiting, and who has been given access. */
+async function getAdmin(user: User, deps: Deps): Promise<Response> {
+  if (!isAdmin(deps.env, user.email)) throw new HttpError(403, "Only Cotsi's owner can open this page.");
+  const [waiting, granted] = await Promise.all([
+    deps.store.list<ListEntry>(GLOBAL_USER, "wait:"),
+    deps.store.list<ListEntry>(GLOBAL_USER, "granted:"),
+  ]);
+  const view = (rows: { key: string; value: ListEntry }[], prefix: string) =>
+    rows.map((r) => ({ id: r.key.slice(prefix.length), ...r.value })).sort((a, b) => (a.at < b.at ? 1 : -1));
+  return json({
+    waiting: view(waiting, "wait:"),
+    granted: view(granted, "granted:"),
+    testers: deps.env.memberEmails.filter((e) => e !== "*"),
+    everyone: deps.env.memberEmails.includes("*"),
+  });
+}
+
+/** Gives or takes back access for one person on the list. */
+async function postAdmin(req: Request, user: User, deps: Deps): Promise<Response> {
+  if (!isAdmin(deps.env, user.email)) throw new HttpError(403, "Only Cotsi's owner can open this page.");
+  const input = await body<{ id?: unknown; on?: unknown }>(req);
+  const id = String(input.id ?? "");
+  if (!id || id.length > 80 || id === GLOBAL_USER) throw new HttpError(400, "Unknown person.");
+  const rec = await deps.store.get<UserRecord>(id, "user");
+  if (!rec) throw new HttpError(404, "That person deleted their account.");
+  const at = now(deps).toISOString();
+  if (input.on === true) {
+    rec.access = { granted: at };
+    await Promise.all([
+      deps.store.put(id, "user", rec),
+      deps.store.del(GLOBAL_USER, `wait:${id}`),
+      deps.store.put(GLOBAL_USER, `granted:${id}`, { email: rec.email, name: rec.name, at } satisfies ListEntry),
+    ]);
+  } else {
+    delete rec.access;
+    await Promise.all([
+      deps.store.put(id, "user", rec),
+      deps.store.del(GLOBAL_USER, `granted:${id}`),
+      deps.store.put(GLOBAL_USER, `wait:${id}`, { email: rec.email, name: rec.name, at: rec.waitlist?.at ?? at } satisfies ListEntry),
+    ]);
+  }
+  return getAdmin(user, deps);
 }
 
 async function deleteMe(user: User, deps: Deps): Promise<Response> {
   await removeFromBoards(deps, user.id);
   await deps.store.deleteUser(user.id);
-  await deps.store.del(GLOBAL_USER, `push:${user.id}`);
+  await Promise.all([
+    deps.store.del(GLOBAL_USER, `push:${user.id}`),
+    deps.store.del(GLOBAL_USER, `wait:${user.id}`),
+    deps.store.del(GLOBAL_USER, `granted:${user.id}`),
+  ]);
   if (deps.deleteAccount) await deps.deleteAccount(user.id).catch((e) => console.error("deleteAccount", e));
   return json({ ok: true });
 }
@@ -1203,7 +1319,7 @@ async function runReminders(deps: Deps): Promise<Record<string, number | boolean
         await deps.store.del(GLOBAL_USER, key);
         continue;
       }
-      if (!isMember(deps.env.memberEmails, rec.email) || rec.terms?.version !== TERMS_VERSION) continue;
+      if (!hasAccess(deps.env, rec.email, rec) || rec.terms?.version !== TERMS_VERSION) continue;
       const view = streakView(streak, day);
       if (view.doneToday) {
         counts.learned++; // already learned today: no nudge needed

@@ -14,6 +14,8 @@ import { AcceptTerms } from "./components/AcceptTerms";
 import { LearnModeGate } from "./components/LearnMode";
 import { reader, voiceOrDefault } from "./speech";
 import { VoiceTest } from "./pages/VoiceTest";
+import { Admin } from "./pages/Admin";
+import { Waiting } from "./pages/Waiting";
 import { Settings } from "./pages/Settings";
 import { TrackPage } from "./pages/TrackPage";
 import { getItem, removeItem, setItem } from "./storage";
@@ -55,6 +57,11 @@ function Footer() {
   );
 }
 
+/** Signed in, but Cotsi hasn't opened for them yet: they're on the early-access list. */
+function isWaiting(me: Me | null): boolean {
+  return Boolean(me?.access && !me.access.member);
+}
+
 function Shell({ children }: { children: ReactNode }) {
   const { signedIn } = useAuth();
   const { me } = useMe();
@@ -88,7 +95,7 @@ function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!signedIn) {
+  if (!signedIn || isWaiting(me)) {
     return (
       <div className="page">
         <header className="top">
@@ -148,6 +155,7 @@ function Shell({ children }: { children: ReactNode }) {
 /** Signed-in pages wait until the learner has accepted the current Terms of Use, then asks once how they learn. */
 function TermsGate({ children }: { children: ReactNode }) {
   const { me } = useMe();
+  if (isWaiting(me)) return <Waiting />;
   if (me?.terms && !me.terms.accepted) return <AcceptTerms />;
   return <LearnModeGate>{children}</LearnModeGate>;
 }
@@ -232,6 +240,7 @@ export function App() {
           <Route path="/job" element={<SignedIn><Job /></SignedIn>} />
           <Route path="/settings" element={<SignedIn><Settings /></SignedIn>} />
           <Route path="/voice-test" element={<SignedIn><VoiceTest /></SignedIn>} />
+          <Route path="/admin" element={<SignedIn><Admin /></SignedIn>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Shell>

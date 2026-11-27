@@ -18,7 +18,8 @@ function assert(cond: unknown, msg: string): asserts cond {
 }
 
 function setup(overrides: Record<string, string> = {}) {
-  const env = readEnv((n) => ({ COTSI_MEMBERS: "*", ...overrides })[n]);
+  // The early-access sheet is off unless a test turns it on, so tests never reach the network.
+  const env = readEnv((n) => ({ COTSI_MEMBERS: "*", COTSI_WAITLIST_URL: "off", ...overrides })[n]);
   env.allowedOrigins = ["https://cotsi.siddheshthapa.com"];
   const store = new MemoryStore();
   let clock = new Date("2026-11-10T10:00:00Z");
@@ -31,6 +32,7 @@ function setup(overrides: Record<string, string> = {}) {
     aiReady: true as boolean,
     pushFetch: undefined as typeof fetch | undefined,
     ttsFetch: undefined as typeof fetch | undefined,
+    waitlistFetch: undefined as typeof fetch | undefined,
   };
   const accepted = new Set<string>();
   const call = async (method: string, path: string, body?: unknown, token = "dev:riya"): Promise<Called> => {
@@ -597,7 +599,7 @@ Deno.test("only founding members on the list can use the AI", async () => {
 
   const other = await call("GET", "/me", undefined, "dev:sam");
   assert(other.status === 200 && other.json.ai.ready === false, "someone not on the list can sign in");
-  assert(/founding members/.test(other.json.ai.message) && !/\bfree\b/i.test(other.json.ai.message), "and sees the founding-members note");
+  assert(/early access list/.test(other.json.ai.message) && !/\bfree\b/i.test(other.json.ai.message), "and sees the early-access note");
   const theirs = (await call("POST", "/tracks", { kind: "topic", title: "Recursion" }, "dev:sam")).json.track.id;
   const lesson = await call("POST", `/tracks/${theirs}/chat`, {}, "dev:sam");
   assert(lesson.status === 403 && lesson.json.code === "members_only", "but can't start a lesson");
@@ -758,4 +760,65 @@ Deno.test("helpers", () => {
   assert(Math.abs(c - (0.002 + 0.01 + 0.001)) < 1e-9, "sonnet pricing");
   const o = costOf("claude-opus-5-5", { input_tokens: 100000, output_tokens: 2000, server_tool_use: { web_search_requests: 3 } });
   assert(Math.abs(o - (0.4 + 0.04 + 0.03)) < 1e-9, "opus pricing with searches");
+});
+
+Deno.test("people who sign in without access join the early-access list, and the admin page lets them in", async () => {
+  const { call, deps, tick } = setup({ COTSI_MEMBERS: "tester@x.com", COTSI_ADMINS: "boss@x.com", COTSI_WAITLIST_URL: "https://sheet.example/exec" });
+  const sent: URLSearchParams[] = [];
+  const count = () => sent.length;
+  let fail = true;
+  deps.waitlistFetch = ((_url: string, init?: RequestInit) => {
+    if (fail) return Promise.reject(new Error("sheet down"));
+    sent.push(new URLSearchParams(String(init?.body)));
+    return Promise.resolve(Response.json({ ok: true, status: "added", position: 7 }));
+  }) as typeof fetch;
+
+  // The sheet is down: they still see the page, and they're on Cotsi's own list.
+  let me = await call("GET", "/me", undefined, "dev:new");
+  assert(me.status === 200 && me.json.access.member === false, "not a member");
+  assert(me.json.access.waitlist && me.json.access.waitlist.position === null, "waiting, no number yet");
+  fail = false;
+  await call("GET", "/me", undefined, "dev:new");
+  assert(count() === 0, "no retry within the hour");
+  tick(3600_000 + 1000);
+  me = await call("GET", "/me", undefined, "dev:new");
+  assert(count() === 1, "sent once the hour passed");
+  const p = sent[0];
+  assert(p.get("project") === "cotsi" && p.get("email") === "new@x.com" && p.get("name") === "Riya Sharma", "sheet row: project, email, name");
+  assert(/Cotsi/.test(p.get("ref") ?? ""), "source says it came from Cotsi");
+  assert(me.json.access.waitlist.position === 7, "their place on the list");
+  await call("GET", "/me", undefined, "dev:new");
+  assert(count() === 1, "sent only once");
+
+  // No lessons or CV analysis while waiting.
+  const job = await call("POST", "/job/profile", { pdfBase64: PDF, prefs: PREFS }, "dev:new");
+  assert(job.status === 403 && job.json.code === "members_only", "AI stays locked");
+
+  // Testers and admins never join the list.
+  const tester = await call("GET", "/me", undefined, "dev:tester");
+  assert(tester.json.access.member === true && tester.json.access.waitlist === null && count() === 1, "tester skips the list");
+  const boss = await call("GET", "/me", undefined, "dev:boss");
+  assert(boss.json.access.member && boss.json.access.admin, "admin has access and the page");
+
+  // Only the admin can see the list.
+  assert((await call("GET", "/admin/access", undefined, "dev:new")).status === 403, "not for learners");
+  let admin = await call("GET", "/admin/access", undefined, "dev:boss");
+  assert(admin.status === 200 && admin.json.waiting.length === 1 && admin.json.waiting[0].email === "new@x.com", "waiting list");
+  assert(admin.json.testers.includes("tester@x.com"), "testers from Supabase shown");
+
+  // Give access: they're in on their next visit, and move to "has access".
+  admin = await call("POST", "/admin/access", { id: "dev:new", on: true }, "dev:boss");
+  assert(admin.json.waiting.length === 0 && admin.json.granted[0].email === "new@x.com", "moved to has access");
+  me = await call("GET", "/me", undefined, "dev:new");
+  assert(me.json.access.member === true && me.json.ai.ready === true, "access works");
+  assert((await call("POST", "/admin/access", { id: "dev:new", on: true }, "dev:new")).status === 403, "learners can't give access");
+
+  // Take it back, then they delete their account: gone from both lists.
+  admin = await call("POST", "/admin/access", { id: "dev:new", on: false }, "dev:boss");
+  assert(admin.json.granted.length === 0 && admin.json.waiting.length === 1, "back on the waiting list");
+  assert((await call("GET", "/me", undefined, "dev:new")).json.access.member === false, "access removed");
+  await call("DELETE", "/me", undefined, "dev:new");
+  admin = await call("GET", "/admin/access", undefined, "dev:boss");
+  assert(admin.json.waiting.length === 0 && admin.json.granted.length === 0, "deleted accounts leave the lists");
+  assert((await call("POST", "/admin/access", { id: "dev:new", on: true }, "dev:boss")).status === 404, "can't give access to a deleted account");
 });
