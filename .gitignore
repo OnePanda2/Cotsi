@@ -4,3 +4,7 @@ node_modules/
 dist/
 dist-demo/
 *.tsbuildinfo
+
+# Impeccable design skill (third-party, installed locally for design reviews)
+.claude/skills/impeccable/
+.impeccable/

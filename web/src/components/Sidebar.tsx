@@ -4,6 +4,9 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import logoUrl from "../assets/cotsi-logo.svg";
 import type { Me } from "../types";
+import { House, Settings } from "lucide-react";
+import { useUi } from "../ui";
+import { KindIcon } from "./Kinds";
 
 const ICON: Record<string, string> = { topic: "💡", book: "📖", job: "🚀" };
 
@@ -35,6 +38,7 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
   const [busy, setBusy] = useState("");
   const active = pathname.startsWith("/t/") ? pathname.slice(3) : "";
   const tracks = me?.tracks ?? [];
+  const ui = useUi();
 
   const remove = async (t: Me["tracks"][number]) => {
     if (!confirm(`Delete "${t.title}" and its progress? This can't be undone.`)) return;
@@ -62,10 +66,10 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
       </div>
       <nav className="side-nav">
         <NavLink to="/" end>
-          <span aria-hidden="true">🏠</span> Home
+          {ui ? <House size={20} aria-hidden="true" /> : <span aria-hidden="true">🏠</span>} Home
         </NavLink>
         <NavLink to="/settings">
-          <span aria-hidden="true">⚙️</span> Settings
+          {ui ? <Settings size={20} aria-hidden="true" /> : <span aria-hidden="true">⚙️</span>} Settings
         </NavLink>
       </nav>
       <h2 className="label side-label">Your lessons</h2>
@@ -74,9 +78,13 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
           {tracks.map((t) => (
             <li key={t.id} className={busy === t.id ? "busy" : ""}>
               <Link className={t.id === active ? "on" : ""} to={`/t/${t.id}`} aria-current={t.id === active ? "page" : undefined}>
-                <span className="side-icon" aria-hidden="true">
-                  {ICON[t.kind]}
-                </span>
+                {ui ? (
+                  <KindIcon kind={t.kind} size={18} />
+                ) : (
+                  <span className="side-icon" aria-hidden="true">
+                    {ICON[t.kind]}
+                  </span>
+                )}
                 <span className="side-text">
                   <b>{t.title}</b>
                   <small>{progress(t)}</small>

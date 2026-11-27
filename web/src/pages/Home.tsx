@@ -4,6 +4,8 @@ import { NotReady } from "../components/NotReady";
 import { ReminderControl } from "../components/Reminders";
 import type { Me } from "../types";
 import { SECTIONS } from "./Landing";
+import { useUi } from "../ui";
+import { HomeOption } from "./HomeOptions";
 
 export function reviewThread(today: string): string {
   return `review-${today.replace(/-/g, "")}`;
@@ -48,6 +50,11 @@ function StreakCard({ me }: { me: Me }) {
 }
 
 export function Home() {
+  const ui = useUi();
+  return ui ? <HomeOption ui={ui} /> : <HomeNow />;
+}
+
+function HomeNow() {
   const { me } = useMe();
   if (!me) return <p className="muted center">Loading…</p>;
   const first = me.user.name.split(" ")[0];

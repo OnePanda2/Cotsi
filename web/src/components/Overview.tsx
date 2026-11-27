@@ -116,10 +116,26 @@ export function OverviewPanel({
 }
 
 /** Above a page: which idea or chapter it is. */
-export function PartHeader({ track, k }: { track: Track; k: number }) {
+export function PartHeader({ track, k, ui = "" }: { track: Track; k: number; ui?: string }) {
   const o = track.state.outline!;
   const p = o.parts[k - 1];
   if (!p) return null;
+  if (ui) {
+    // No label above the heading: the title leads, the position follows in small print.
+    return (
+      <div className="topic-head part-head">
+        <h2>{p.title}</h2>
+        <p className="fine">
+          {p.gist}
+          {p.gist ? " " : ""}
+          <span className="part-pos">
+            {partWord(o)} {k} of {o.parts.length}
+            {track.state.partsDone?.includes(k) ? " · read" : ""}
+          </span>
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="topic-head">
       <p className="kicker">

@@ -22,6 +22,30 @@ try {
   // nothing saved
 }
 
+// A first visit starts with a few sample lessons, so every screen has something to show.
+if (!store.data.size) {
+  const day = (d: number) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+  const now = new Date().toISOString();
+  const outline = {
+    kind: "ideas",
+    anchor: "By the end, you'll be able to explain why money left alone grows faster every year.",
+    parts: [
+      { title: "Interest earns interest", gist: "Why the money you earn starts earning money too." },
+      { title: "Time beats amount", gist: "Why starting early can beat putting in more." },
+      { title: "The rate is a lever both ways", gist: "How the same maths makes debt grow against you." },
+    ],
+    project: "Build a savings calculator in Google Sheets that shows your money growing year by year.",
+  };
+  const topic = {
+    id: "sampletopic1", kind: "topic", title: "Compound interest", depth: "standard", createdAt: now, updatedAt: now,
+    state: { outline, partsDone: [], map: { topic: "Compound interest", trunk: outline.parts.map((p) => ({ title: p.title })) }, nextReviewAt: day(-1) },
+  };
+  const book = { id: "samplebook01", kind: "book", title: "Atomic Habits", depth: "standard", createdAt: now, updatedAt: day(-1) + "T09:00:00.000Z", state: {} };
+  store.data.set("preview\u0000track:sampletopic1", topic);
+  store.data.set("preview\u0000track:samplebook01", book);
+  store.data.set("preview\u0000streak", { days: [day(-2), day(-1)], best: 3 });
+}
+
 const env = readEnv(() => undefined);
 env.dailyBudgetUsd = 1000;
 env.userDailyUsd = 1000;

@@ -17,6 +17,10 @@ import { VoiceTest } from "./pages/VoiceTest";
 import { Settings } from "./pages/Settings";
 import { TrackPage } from "./pages/TrackPage";
 import { getItem, removeItem, setItem } from "./storage";
+import { UiSwitcher } from "./components/UiSwitcher";
+import { NewSheet, TabBar } from "./components/TabBar";
+import { useUi } from "./ui";
+import { Plus, Settings as SettingsIcon } from "lucide-react";
 import type { Me } from "./types";
 
 type MeState = { me: Me | null; reload: () => Promise<void> };
@@ -56,6 +60,8 @@ function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(() => getItem("local", SIDE_KEY) === "hidden");
   const location = useLocation();
+  const ui = useUi();
+  const [sheet, setSheet] = useState(false);
   const wide = () => typeof window !== "undefined" && window.matchMedia?.("(min-width: 980px)").matches;
   const hide = () => {
     if (wide()) {
@@ -70,7 +76,10 @@ function Shell({ children }: { children: ReactNode }) {
     } else setOpen(true);
   };
 
-  useEffect(() => setOpen(false), [location.pathname, location.search]);
+  useEffect(() => {
+    setOpen(false);
+    setSheet(false);
+  }, [location.pathname, location.search]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -86,6 +95,7 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
         <main>{children}</main>
         <Footer />
+        <UiSwitcher />
       </div>
     );
   }
@@ -102,10 +112,23 @@ function Shell({ children }: { children: ReactNode }) {
             </svg>
           </button>
           <Brand />
+          {ui === "c" && (
+            <span className="top-actions">
+              <button className="btn small top-new" onClick={() => setSheet(true)}>
+                <Plus size={18} aria-hidden="true" /> New
+              </button>
+              <Link className="icon-btn" to="/settings" aria-label="Settings" title="Settings">
+                <SettingsIcon size={20} aria-hidden="true" />
+              </Link>
+            </span>
+          )}
         </header>
         <main>{children}</main>
         <Footer />
       </div>
+      {ui === "b" && <TabBar onLessons={show} onNew={() => setSheet(true)} />}
+      {sheet && <NewSheet onClose={() => setSheet(false)} />}
+      <UiSwitcher />
     </div>
   );
 }

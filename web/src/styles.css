@@ -21,6 +21,18 @@
   --warn: #fbbf24;
   --bad: #f87171;
   --radius: 18px;
+  /* Named shades so each design option can recolour the site. */
+  --text-2: #d9d4ec;
+  --link: #b8adff;
+  --tint-0: rgba(255, 255, 255, 0.015);
+  --tint-1: rgba(255, 255, 255, 0.03);
+  --tint-2: rgba(255, 255, 255, 0.04);
+  --tint-3: rgba(255, 255, 255, 0.08);
+  --warn-text: #fde9b0;
+  --good-text: #bbf7d0;
+  --bad-text: #fecaca;
+  --accent-text: #cfc7ff;
+  --field: rgba(0, 0, 0, 0.25);
   --serif: Thapa, Inter, system-ui, sans-serif;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -104,7 +116,7 @@ h2 em {
 }
 
 a {
-  color: #b8adff;
+  color: var(--link);
   text-underline-offset: 3px;
 }
 
@@ -236,7 +248,7 @@ p.center {
 
 .brand .sub b {
   font-weight: 700;
-  color: #cfc7ff;
+  color: var(--accent-text);
 }
 
 .top nav {
@@ -328,7 +340,7 @@ p.center {
   background: none;
   border: 0;
   padding: 6px 0;
-  color: #b8adff;
+  color: var(--link);
   font-size: 0.92rem;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -361,7 +373,7 @@ p.center {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), var(--tint-0));
   color: var(--text);
   text-align: left;
   text-decoration: none;
@@ -417,7 +429,7 @@ button.card:hover {
 }
 
 .go {
-  color: #b8adff;
+  color: var(--link);
   font-weight: 600;
   font-size: 0.92rem;
   margin-top: 6px;
@@ -452,9 +464,9 @@ button.card:hover {
   padding: 6px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-2);
   font-size: 0.82rem;
-  color: #d9d4ec;
+  color: var(--text-2);
   width: fit-content;
 }
 
@@ -481,7 +493,7 @@ button.card:hover {
   padding: 24px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--tint-0);
 }
 
 .how h2 {
@@ -520,7 +532,7 @@ button.card:hover {
   border-radius: 50%;
   background: var(--accent-soft);
   border: 1px solid rgba(124, 106, 247, 0.35);
-  color: #cfc7ff;
+  color: var(--accent-text);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -576,7 +588,7 @@ button.card:hover {
   height: 4px;
   margin-top: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--tint-3);
   overflow: hidden;
 }
 
@@ -600,7 +612,7 @@ button.card:hover {
   padding: 24px 20px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, var(--tint-2), var(--tint-0));
 }
 
 .form {
@@ -615,7 +627,7 @@ button.card:hover {
   gap: 6px;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 input[type="text"],
@@ -677,7 +689,7 @@ legend {
   margin-bottom: 8px;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .segmented {
@@ -690,7 +702,7 @@ legend {
 .pick {
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--field);
   padding: 12px;
   text-align: left;
 }
@@ -820,13 +832,13 @@ legend {
 .notice.error {
   border-color: rgba(248, 113, 113, 0.45);
   background: rgba(248, 113, 113, 0.08);
-  color: #fecaca;
+  color: var(--bad-text);
 }
 
 .notice.calm {
   border-color: rgba(251, 191, 36, 0.4);
   background: rgba(251, 191, 36, 0.07);
-  color: #fde9b0;
+  color: var(--warn-text);
 }
 
 .notice.launching {
@@ -864,11 +876,11 @@ legend {
   padding-left: 20px;
   display: grid;
   gap: 6px;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .prose p {
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 /* ---------- track page ---------- */
@@ -899,7 +911,7 @@ legend {
 details.card {
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   padding: 0;
 }
 
@@ -912,7 +924,7 @@ details.card summary {
   padding: 12px 16px;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #d9d4ec;
+  color: var(--text-2);
   list-style: none;
 }
 
@@ -1145,13 +1157,13 @@ details.card h3 {
   margin: 0.8em 0 0;
   padding: 2px 0 2px 14px;
   border-left: 3px solid var(--accent);
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .md code {
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--tint-3);
   font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -1193,7 +1205,7 @@ details.card h3 {
 }
 
 .md th {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-2);
   font-weight: 600;
 }
 
@@ -1425,7 +1437,7 @@ fieldset:disabled .option {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface);
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.84rem;
 }
 
@@ -1460,7 +1472,7 @@ fieldset:disabled .option {
 
 .profile p:not(.kicker),
 .role > p {
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.95rem;
 }
 
@@ -1476,13 +1488,13 @@ fieldset:disabled .option {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-size: 0.78rem;
-  color: #d9d4ec;
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  background: var(--tint-1);
 }
 
 .chip.strong {
   border-color: rgba(74, 222, 128, 0.5);
-  color: #bbf7d0;
+  color: var(--good-text);
 }
 
 .chip.working {
@@ -1496,17 +1508,17 @@ fieldset:disabled .option {
 
 .chip.conf-high {
   border-color: rgba(74, 222, 128, 0.5);
-  color: #bbf7d0;
+  color: var(--good-text);
 }
 
 .chip.conf-medium {
   border-color: rgba(251, 191, 36, 0.5);
-  color: #fde9b0;
+  color: var(--warn-text);
 }
 
 .chip.conf-low {
   border-color: rgba(248, 113, 113, 0.45);
-  color: #fecaca;
+  color: var(--bad-text);
 }
 
 .scanrow .state {
@@ -1575,7 +1587,7 @@ fieldset:disabled .option {
 }
 
 .role.best .rank {
-  color: #cfc7ff;
+  color: var(--accent-text);
 }
 
 .fit {
@@ -1583,7 +1595,7 @@ fieldset:disabled .option {
   border-radius: 999px;
   background: rgba(74, 222, 128, 0.12);
   border: 1px solid rgba(74, 222, 128, 0.4);
-  color: #bbf7d0;
+  color: var(--good-text);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -1661,7 +1673,7 @@ fieldset:disabled .option {
 
 .card.streak.done {
   border-color: rgba(251, 146, 60, 0.35);
-  background: linear-gradient(180deg, rgba(251, 146, 60, 0.08), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.08), var(--tint-0));
 }
 
 .streak-top {
@@ -1786,7 +1798,7 @@ fieldset:disabled .option {
 
 .dream-line {
   margin: 0;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .dream-pick {
@@ -1880,7 +1892,7 @@ fieldset:disabled .option {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--text);
   font-size: 1rem;
   cursor: pointer;
@@ -1903,13 +1915,13 @@ fieldset:disabled .option {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  color: #d9d4ec;
+  color: var(--text-2);
   text-decoration: none;
 }
 
 .side-nav a:hover,
 .side-list a:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--tint-2);
 }
 
 .side-nav a.active,
@@ -2059,7 +2071,7 @@ fieldset:disabled .option {
 .accept-points li {
   display: flex;
   gap: 10px;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .accept-check {
@@ -2068,7 +2080,7 @@ fieldset:disabled .option {
 }
 
 .accept-check a {
-  color: #b8adff;
+  color: var(--link);
 }
 
 .terms h2 {
@@ -2157,7 +2169,7 @@ fieldset:disabled .option {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--text);
   cursor: pointer;
 }
@@ -2181,7 +2193,7 @@ fieldset:disabled .option {
   border-radius: 50%;
   background: var(--accent-soft);
   border: 1px solid rgba(124, 106, 247, 0.4);
-  color: #c9c0ff;
+  color: var(--accent-text);
   font-size: 0.7rem;
 }
 
@@ -2202,7 +2214,7 @@ fieldset:disabled .option {
   border: 1px solid transparent;
   border-radius: 10px;
   background: none;
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.84rem;
   line-height: 1.35;
   text-align: left;
@@ -2210,7 +2222,7 @@ fieldset:disabled .option {
 }
 
 .syl-milestone li button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-2);
 }
 
 .syl-icon {
@@ -2239,7 +2251,7 @@ fieldset:disabled .option {
 }
 
 .syl-milestone li.open .syl-icon {
-  color: #b8adff;
+  color: var(--link);
 }
 
 .syl-milestone li.again .syl-icon {
@@ -2292,7 +2304,7 @@ fieldset:disabled .option {
 .done-means {
   margin: 0;
   padding-left: 20px;
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.92rem;
 }
 
@@ -2307,7 +2319,7 @@ fieldset:disabled .option {
   padding: 14px 16px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -2358,7 +2370,7 @@ fieldset:disabled .option {
 
 .ov-anchor {
   margin: -6px 4px 0;
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.86rem;
   line-height: 1.4;
 }
@@ -2426,7 +2438,7 @@ fieldset:disabled .option {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .pic-chip {
@@ -2439,7 +2451,7 @@ fieldset:disabled .option {
   border-radius: 14px;
   background: var(--surface);
   font-size: 0.85rem;
-  color: #d9d4ec;
+  color: var(--text-2);
 }
 
 .pic-chip img {
@@ -2560,7 +2572,7 @@ fieldset:disabled .option {
   padding: 20px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, var(--tint-2), var(--tint-0));
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -2629,7 +2641,7 @@ fieldset:disabled .option {
   padding: 6px 6px 6px 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--tint-0);
 }
 
 .voice.on {
@@ -2673,7 +2685,7 @@ fieldset:disabled .option {
   height: 40px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-2);
   color: var(--text);
   cursor: pointer;
 }
@@ -2736,7 +2748,7 @@ fieldset:disabled .option {
 
 .listen-error {
   flex-basis: 100%;
-  color: #fde9b0;
+  color: var(--warn-text);
   font-size: 0.82rem;
 }
 
@@ -2823,7 +2835,7 @@ fieldset:disabled .option {
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2853,7 +2865,7 @@ fieldset:disabled .option {
 }
 
 .board-me a {
-  color: #b8adff;
+  color: var(--link);
 }
 
 .board-close {
@@ -2864,7 +2876,7 @@ fieldset:disabled .option {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--text);
   cursor: pointer;
 }
@@ -3002,7 +3014,7 @@ body.has-game .composer {
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--muted);
   font-size: 0.8rem;
   cursor: pointer;
@@ -3025,7 +3037,7 @@ body.has-game .composer {
 
 .gp-soon {
   margin: 0;
-  color: #c9c0ff;
+  color: var(--accent-text);
   font-size: 0.78rem;
 }
 
@@ -3046,7 +3058,7 @@ body.has-game .composer {
   height: 34px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--muted);
   cursor: pointer;
 }
@@ -3113,7 +3125,7 @@ body.has-game .composer {
 }
 
 .gp-wait small {
-  color: #d9d4ec;
+  color: var(--text-2);
   font-size: 0.86rem;
 }
 
@@ -3215,8 +3227,8 @@ body.has-game .composer {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #d9d4ec;
+  background: var(--tint-1);
+  color: var(--text-2);
   font-size: 0.95rem;
   line-height: 1.6;
 }

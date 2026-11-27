@@ -9,6 +9,9 @@ import { DREAMS, dreamInfo } from "../dreams";
 import { hasTopics, readinessPct } from "../syllabus";
 import type { DreamKind, Track } from "../types";
 import { reviewThread } from "./Home";
+import { ArrowLeft, Check, Download, Hammer, ListTree, RotateCcw, Trash2 } from "lucide-react";
+import { MoreMenu } from "../components/MoreMenu";
+import { type Ui, useUi } from "../ui";
 
 const QUICK = ["Skip", "Hint", "Simpler", "Deeper"];
 
@@ -251,7 +254,19 @@ function MilestoneList({ track, setThread }: { track: Track; setThread: (t: stri
 }
 
 /** Topics and books: the overview on the right, one page per idea or chapter, open in any order. */
-function TopicPath({ track, thread, setThread, onTrack }: { track: Track; thread: string; setThread: (t: string) => void; onTrack: (t: Track) => void }) {
+function TopicPath({
+  track,
+  thread,
+  setThread,
+  onTrack,
+  ui = "",
+}: {
+  track: Track;
+  thread: string;
+  setThread: (t: string) => void;
+  onTrack: (t: Track) => void;
+  ui?: Ui;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [tries, setTries] = useState(0);
@@ -298,14 +313,24 @@ function TopicPath({ track, thread, setThread, onTrack }: { track: Track; thread
   return (
     <>
       <OverviewPanel track={track} open={open} current={thread} onPick={pick} onClose={() => setOpen(false)} />
+      {ui ? (
+        <IdeaStrip track={track} thread={thread} ui={ui} pick={pick} onOverview={() => setOpen(true)} />
+      ) : (
       <div className="syl-bar">
         <span className="fine">{outline.kind === "ideas" ? "Open any idea, in any order." : "Open any chapter, in any order."}</span>
         <button className="btn ghost small syl-open" onClick={() => setOpen(true)}>
           📋 Overview
         </button>
       </div>
-      {k && <PartHeader track={track} k={k} />}
-      {thread === "build" && (
+      )}
+      {k && <PartHeader track={track} k={k} ui={ui} />}
+      {thread === "build" && ui && (
+        <div className="topic-head">
+          <h2>Hands-on project</h2>
+          {outline.project && <p className="fine">{outline.project}</p>}
+        </div>
+      )}
+      {thread === "build" && !ui && (
         <div className="topic-head">
           <p className="kicker">🛠 Hands-on project{track.state.projectDone ? " · ✓ done" : ""}</p>
           <h2>Put it into practice</h2>
@@ -313,6 +338,59 @@ function TopicPath({ track, thread, setThread, onTrack }: { track: Track; thread
         </div>
       )}
     </>
+  );
+}
+
+/** The ideas (or chapters) of a lesson as a row of buttons: where you are, what's read, and a tap to any. */
+function IdeaStrip({ track, thread, ui, pick, onOverview }: { track: Track; thread: string; ui: Ui; pick: (t: string) => void; onOverview: () => void }) {
+  const o = track.state.outline!;
+  const done = new Set(track.state.partsDone ?? []);
+  const word = o.kind === "ideas" ? "Idea" : o.approx ? "Part" : "Chapter";
+  return (
+    <nav className={`idea-strip strip-${ui}`} aria-label={o.kind === "ideas" ? "Ideas in this lesson" : "Chapters"}>
+      <ol>
+        {o.parts.map((p, i) => {
+          const t = partThread(i + 1);
+          const on = thread === t;
+          return (
+            <li key={t}>
+              <button
+                type="button"
+                className={`${done.has(i + 1) ? "done" : ""}${on ? " on" : ""}`}
+                aria-current={on ? "step" : undefined}
+                title={`${word} ${i + 1}: ${p.title}`}
+                onClick={() => pick(t)}
+              >
+                <span className="n">{done.has(i + 1) ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
+                {ui === "b" && <span className="t">{p.title}</span>}
+                <span className="sr-only">
+                  {word} {i + 1}: {p.title}
+                  {done.has(i + 1) ? " (read)" : ""}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            className={`build${track.state.projectDone ? " done" : ""}${thread === "build" ? " on" : ""}`}
+            aria-current={thread === "build" ? "step" : undefined}
+            title="Hands-on project"
+            onClick={() => pick("build")}
+          >
+            <span className="n">
+              <Hammer size={14} aria-hidden="true" />
+            </span>
+            {ui === "b" && <span className="t">Project</span>}
+            <span className="sr-only">Hands-on project</span>
+          </button>
+        </li>
+      </ol>
+      <button type="button" className="strip-overview syl-open" onClick={onOverview}>
+        <ListTree size={16} aria-hidden="true" /> Overview
+      </button>
+    </nav>
   );
 }
 
@@ -405,36 +483,61 @@ export function TrackPage() {
     navigate("/");
   };
 
+  const ui = useUi();
+  const cards = track?.state.cards?.length ?? 0;
+  const menu = track
+    ? [
+        ...(cards && !isJob
+          ? [{ label: `Download ${cards} review ${cards === 1 ? "card" : "cards"} (Anki)`, icon: <Download size={16} aria-hidden="true" />, onClick: () => downloadCards(track) }]
+          : []),
+        { label: "Delete this lesson", icon: <Trash2 size={16} aria-hidden="true" />, danger: true, onClick: () => void remove() },
+      ]
+    : [];
   const due = track && !isJob && me && track.state.nextReviewAt && track.state.nextReviewAt <= me.today && !thread.startsWith("review-");
   const hasRoadmap = Boolean(track?.state.roadmap);
   const showPlanList = isJob && hasRoadmap && thread === "plan";
 
   return (
-    <div className="track">
-      <div className="track-head">
-        <Link className="link back" to="/">
-          ← Home
-        </Link>
-        {track && (
-          <button className="link danger" onClick={remove}>
-            Delete
-          </button>
-        )}
-      </div>
+    <div className={`track${ui ? ` track-${ui}` : ""}`}>
+      {ui ? (
+        <div className="track-head2">
+          <Link className="icon-btn" to="/" aria-label="Back to home" title="Home">
+            <ArrowLeft size={20} aria-hidden="true" />
+          </Link>
+          {ui === "c" && track && !isJob && <span className="th-title">{track.title}</span>}
+          {track && <MoreMenu items={menu} />}
+        </div>
+      ) : (
+        <div className="track-head">
+          <Link className="link back" to="/">
+            ← Home
+          </Link>
+          {track && (
+            <button className="link danger" onClick={remove}>
+              Delete
+            </button>
+          )}
+        </div>
+      )}
       {track && (
         <>
-          <h1>{track.title}</h1>
+          {!(ui === "c" && !isJob) && <h1>{track.title}</h1>}
           {isJob && <p className="lede small">{track.job!.role.one_liner}</p>}
           {!isJob && !outline && thread === "main" && <MapBar track={track} />}
-          {!isJob && <TopicPath track={track} thread={thread} setThread={setThread} onTrack={onTrack} />}
+          {!isJob && <TopicPath track={track} thread={thread} setThread={setThread} onTrack={onTrack} ui={ui} />}
           {isJob && <JobPath track={track} nav={{ thread, setThread, step, setStep }} />}
           {thread.startsWith("review-") && <p className="badge">🔁 Review</p>}
-          {due && (
+          {due && !ui && (
             <Link className="notice calm" to={`/t/${id}?thread=${reviewThread(me!.today)}`}>
               🔁 A review is due. Take the 5-minute quiz →
             </Link>
           )}
-          {track.state.cards?.length && !isJob ? (
+          {due && ui && (
+            <Link className="due-strip" to={`/t/${id}?thread=${reviewThread(me!.today)}`}>
+              <RotateCcw size={16} aria-hidden="true" /> Review due · take the 5-minute quiz
+            </Link>
+          )}
+          {track.state.cards?.length && !isJob && !ui ? (
             <button className="link" onClick={() => downloadCards(track)}>
               ⬇ Download {track.state.cards.length} review {track.state.cards.length === 1 ? "card" : "cards"} for Anki
             </button>
