@@ -207,7 +207,7 @@ function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
           <span />
         )}
         <button className="btn ghost small syl-open" onClick={() => setOpen(true)}>
-          📋 Full syllabus
+          {ui ? <ListTree size={16} aria-hidden="true" /> : "📋"} Full syllabus
         </button>
       </div>
       {thread === "plan" && (
@@ -352,7 +352,7 @@ function TopicPath({
     <>
       <OverviewPanel track={track} open={open} current={thread} onPick={pick} onClose={() => setOpen(false)} />
       {ui ? (
-        <IdeaStrip track={track} thread={thread} ui={ui} pick={pick} onOverview={() => setOpen(true)} />
+        <IdeaStrip track={track} thread={thread} pick={pick} onOverview={() => setOpen(true)} />
       ) : (
       <div className="syl-bar">
         <span className="fine">{outline.kind === "ideas" ? "Open any idea, in any order." : "Open any chapter, in any order."}</span>
@@ -380,12 +380,12 @@ function TopicPath({
 }
 
 /** The ideas (or chapters) of a lesson as a row of buttons: where you are, what's read, and a tap to any. */
-function IdeaStrip({ track, thread, ui, pick, onOverview }: { track: Track; thread: string; ui: Ui; pick: (t: string) => void; onOverview: () => void }) {
+function IdeaStrip({ track, thread, pick, onOverview }: { track: Track; thread: string; pick: (t: string) => void; onOverview: () => void }) {
   const o = track.state.outline!;
   const done = new Set(track.state.partsDone ?? []);
   const word = o.kind === "ideas" ? "Idea" : o.approx ? "Part" : "Chapter";
   return (
-    <nav className={`idea-strip strip-${ui}`} aria-label={o.kind === "ideas" ? "Ideas in this lesson" : "Chapters"}>
+    <nav className="idea-strip strip-c" aria-label={o.kind === "ideas" ? "Ideas in this lesson" : "Chapters"}>
       <ol>
         {o.parts.map((p, i) => {
           const t = partThread(i + 1);
@@ -400,7 +400,6 @@ function IdeaStrip({ track, thread, ui, pick, onOverview }: { track: Track; thre
                 onClick={() => pick(t)}
               >
                 <span className="n">{done.has(i + 1) ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
-                {ui === "b" && <span className="t">{p.title}</span>}
                 <span className="sr-only">
                   {word} {i + 1}: {p.title}
                   {done.has(i + 1) ? " (read)" : ""}
@@ -420,7 +419,6 @@ function IdeaStrip({ track, thread, ui, pick, onOverview }: { track: Track; thre
             <span className="n">
               <Hammer size={14} aria-hidden="true" />
             </span>
-            {ui === "b" && <span className="t">Project</span>}
             <span className="sr-only">Hands-on project</span>
           </button>
         </li>

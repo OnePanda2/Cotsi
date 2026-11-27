@@ -1,31 +1,7 @@
-import { House, Library, Plus, Settings, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { KIND, type Kind, KindIcon } from "./Kinds";
-
-/** Phones, design B: the main places one tap away at the bottom of the screen. */
-export function TabBar({ onLessons, onNew }: { onLessons: () => void; onNew: () => void }) {
-  return (
-    <nav className="tabbar" aria-label="Main">
-      <NavLink to="/" end>
-        <House size={22} aria-hidden="true" />
-        <span>Home</span>
-      </NavLink>
-      <button type="button" onClick={onLessons}>
-        <Library size={22} aria-hidden="true" />
-        <span>My lessons</span>
-      </button>
-      <button type="button" className="tab-new" onClick={onNew}>
-        <Plus size={22} aria-hidden="true" />
-        <span>New</span>
-      </button>
-      <NavLink to="/settings">
-        <Settings size={22} aria-hidden="true" />
-        <span>Settings</span>
-      </NavLink>
-    </nav>
-  );
-}
 
 /** "What do you want to start?": the three kinds of lesson, as a sheet. */
 export function NewSheet({ onClose }: { onClose: () => void }) {

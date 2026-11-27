@@ -1,4 +1,6 @@
+import { Hammer, ScrollText, Target } from "lucide-react";
 import { useEffect } from "react";
+import { useUi } from "../ui";
 import type { Outline, Track } from "../types";
 
 // Topics and books: the overview of core ideas (or chapters). Every page is open, in any order.
@@ -38,6 +40,7 @@ export function OverviewPanel({
   onClose: () => void;
 }) {
   // Wide screens keep the panel on the right; the page makes room for it.
+  const ui = useUi();
   useEffect(() => {
     document.body.classList.add("has-syllabus");
     return () => document.body.classList.remove("has-syllabus");
@@ -60,7 +63,11 @@ export function OverviewPanel({
             ✕
           </button>
         </div>
-        {o.anchor && <p className="ov-anchor">🎯 {o.anchor}</p>}
+        {o.anchor && (
+          <p className="ov-anchor">
+            {ui ? <Target size={15} aria-hidden="true" /> : "🎯"} {o.anchor}
+          </p>
+        )}
         <section className="syl-milestone">
           {o.approx && <p className="fine ov-note">Grouped by the book's main parts, not its exact chapters.</p>}
           <ol>
@@ -90,7 +97,7 @@ export function OverviewPanel({
             <li className={`${track.state.projectDone ? "done" : "open"}${current === "build" ? " on" : ""}`}>
               <button onClick={() => onPick("build")}>
                 <span className="syl-icon" aria-hidden="true">
-                  {track.state.projectDone ? "✓" : "🛠"}
+                  {track.state.projectDone ? "✓" : ui ? <Hammer size={14} aria-hidden="true" /> : "🛠"}
                 </span>
                 <span className="syl-title">
                   Hands-on project
@@ -102,7 +109,7 @@ export function OverviewPanel({
               <li className={current === "main" ? "on" : ""}>
                 <button onClick={() => onPick("main")}>
                   <span className="syl-icon" aria-hidden="true">
-                    📜
+                    {ui ? <ScrollText size={14} /> : "📜"}
                   </span>
                   <span className="syl-title">Your first lesson (all ideas on one page)</span>
                 </button>
@@ -150,6 +157,7 @@ export function PartHeader({ track, k, ui = "" }: { track: Track; k: number; ui?
 
 /** Below a page, once it's taught: the way on. */
 export function PartNext({ track, thread, go }: { track: Track; thread: string; go: (thread: string) => void }) {
+  const ui = useUi();
   const o = track.state.outline!;
   const k = partOf(thread);
   const done = new Set(track.state.partsDone ?? []);
@@ -175,7 +183,7 @@ export function PartNext({ track, thread, go }: { track: Track; thread: string; 
       <p className="notice calm">🎉 You've covered every {o.kind === "ideas" ? "idea" : "chapter"}. A quick review in a day or two helps it stick.</p>
       {!track.state.projectDone && (
         <button className="btn" onClick={() => go("build")}>
-          🛠 Try the hands-on project
+          {ui ? <Hammer size={16} aria-hidden="true" /> : "🛠"} Try the hands-on project
         </button>
       )}
     </div>

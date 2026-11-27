@@ -5,8 +5,12 @@ import { App } from "./App";
 import { AuthProvider } from "./auth";
 import "./styles.css";
 import "./options.css";
-import "@fontsource-variable/nunito";
 import "@fontsource-variable/figtree";
+import { applyTheme, getUi } from "./ui";
+
+// Set the design and the saved light or dark theme before the first paint, so nothing flashes.
+document.documentElement.dataset.ui = getUi() || "now";
+applyTheme();
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

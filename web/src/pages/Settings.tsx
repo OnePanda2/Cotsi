@@ -15,6 +15,7 @@ function boardName(full: string): string {
 import type { Prefs } from "../types";
 import { StylePicker } from "./NewLesson";
 import { useUi } from "../ui";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 export function Settings() {
   const { me, reload } = useMe();
@@ -116,7 +117,10 @@ export function Settings() {
   if (ui) {
     return (
       <div className={`settings2 form s-${ui}`}>
-        <h1>Settings</h1>
+        <div className="set-head">
+          <h1>Settings</h1>
+          <ThemeToggle />
+        </div>
         <section className="set-group" aria-labelledby="set-lessons">
           <h2 id="set-lessons">Lessons</h2>
           {language}

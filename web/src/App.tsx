@@ -19,7 +19,7 @@ import { TrackPage } from "./pages/TrackPage";
 import { getItem, removeItem, setItem } from "./storage";
 import { UiSwitcher } from "./components/UiSwitcher";
 import { StreakChip } from "./components/StreakChip";
-import { NewSheet, TabBar } from "./components/TabBar";
+import { NewSheet } from "./components/NewSheet";
 import { useUi } from "./ui";
 import { Plus, Settings as SettingsIcon } from "lucide-react";
 import type { Me } from "./types";
@@ -132,7 +132,6 @@ function Shell({ children }: { children: ReactNode }) {
         <main>{children}</main>
         <Footer />
       </div>
-      {ui === "b" && <TabBar onLessons={show} onNew={() => setSheet(true)} />}
       {sheet && <NewSheet onClose={() => setSheet(false)} />}
       <UiSwitcher />
     </div>

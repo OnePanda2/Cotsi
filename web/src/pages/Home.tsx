@@ -51,7 +51,7 @@ function StreakCard({ me }: { me: Me }) {
 
 export function Home() {
   const ui = useUi();
-  return ui ? <HomeOption ui={ui} /> : <HomeNow />;
+  return ui ? <HomeOption /> : <HomeNow />;
 }
 
 function HomeNow() {
