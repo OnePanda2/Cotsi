@@ -1,4 +1,4 @@
-import { BookOpen, CircleCheck, RotateCcw } from "lucide-react";
+import { BookOpen, Check, CircleCheck, Hammer, Lock, Play, RotateCcw, Trophy, X } from "lucide-react";
 import { useEffect } from "react";
 import type { Track } from "../types";
 import { type StepStatus, stepStatuses } from "../syllabus";
@@ -32,6 +32,14 @@ function icon(s: StepStatus): string {
   return "▶";
 }
 
+/** The same states as drawn icons, for the new design. */
+function StepIcon({ s }: { s: StepStatus }) {
+  if (s.done) return <Check size={15} strokeWidth={2.6} />;
+  if (s.locked) return <Lock size={14} />;
+  if (s.mustLearn) return <RotateCcw size={14} />;
+  return <Play size={14} fill="currentColor" />;
+}
+
 /** The whole syllabus, most basic first. Only the next step and finished steps can be opened. */
 export function SyllabusPanel({
   track,
@@ -51,6 +59,7 @@ export function SyllabusPanel({
     document.body.classList.add("has-syllabus");
     return () => document.body.classList.remove("has-syllabus");
   }, []);
+  const ui = useUi();
   const statuses = statusesOf(track);
   const milestones = track.state.roadmap?.milestones ?? [];
   const done = statuses.filter((s) => s.done).length;
@@ -66,7 +75,7 @@ export function SyllabusPanel({
             </small>
           </span>
           <button className="syl-close" aria-label="Close syllabus" onClick={onClose}>
-            ✕
+            {ui ? <X size={20} aria-hidden="true" /> : "✕"}
           </button>
         </div>
         {milestones.map((m) => (
@@ -82,10 +91,18 @@ export function SyllabusPanel({
                   <li key={s.key} className={`${s.done ? "done" : s.locked ? "locked" : "open"}${s.mustLearn ? " again" : ""}${current === s.key ? " on" : ""}`}>
                     <button disabled={s.locked} onClick={() => onPick(s.key)} title={s.locked ? "Opens when the steps before it are done" : undefined}>
                       <span className="syl-icon" aria-hidden="true">
-                        {icon(s)}
+                        {ui ? <StepIcon s={s} /> : icon(s)}
                       </span>
                       <span className="syl-title">
-                        {s.kind === "build" ? (s.capstone ? "🏆 Capstone project" : "🛠 Hands-on: build it") : s.title}
+                        {s.kind === "build"
+                          ? ui
+                            ? s.capstone
+                              ? "Capstone project"
+                              : "Hands-on: build it"
+                            : s.capstone
+                              ? "🏆 Capstone project"
+                              : "🛠 Hands-on: build it"
+                          : s.title}
                       </span>
                       <span className="sr-only">{s.done ? "done" : s.locked ? "locked" : "open"}</span>
                     </button>
@@ -108,10 +125,18 @@ export function StepCard({ track, step, go }: { track: Track; step: StepStatus; 
     const started = Boolean(track.job?.milestonesDone?.includes(step.n));
     return (
       <section className="card step-card">
-        <p className="kicker">
-          Milestone {step.n} · {step.capstone ? "🏆 Capstone" : "🛠 Hands-on"}
-        </p>
+        {!ui && (
+          <p className="kicker">
+            Milestone {step.n} · {step.capstone ? "🏆 Capstone" : "🛠 Hands-on"}
+          </p>
+        )}
         <h2>{m?.title}</h2>
+        {ui && (
+          <p className="fine step-pos with-icon">
+            {step.capstone ? <Trophy size={15} aria-hidden="true" /> : <Hammer size={15} aria-hidden="true" />} Milestone {step.n} ·{" "}
+            {step.capstone ? "Capstone" : "Hands-on build"}
+          </p>
+        )}
         {step.capstone ? (
           <p className="fine">You build this one yourself. Cotsi gives you the brief, the tools and a setup guide, then helps only when you're stuck.</p>
         ) : (
@@ -125,7 +150,7 @@ export function StepCard({ track, step, go }: { track: Track; step: StepStatus; 
           </ul>
         ) : null}
         {step.locked ? (
-          <p className="notice calm">🔒 Opens when this milestone's topics are done.</p>
+          <p className="notice calm with-icon">{ui ? <Lock size={15} aria-hidden="true" /> : "🔒"} Opens when this milestone's topics are done.</p>
         ) : (
           <button className="btn" onClick={() => go(`m${step.n}`)}>
             {step.done || started ? "Open it again" : step.capstone ? "Start the capstone" : "Start the build"}
@@ -152,18 +177,18 @@ export function StepCard({ track, step, go }: { track: Track; step: StepStatus; 
       )}
       {done ? (
         <>
-          <p className="fine">✓ {VIA[done.via]}.</p>
+          <p className="fine with-icon">{ui ? <Check size={15} aria-hidden="true" /> : "✓"} {VIA[done.via]}.</p>
           <button className="btn ghost" onClick={() => go(topicThread(step.n, k, done.via))}>
             Open the lesson again
           </button>
         </>
       ) : step.locked ? (
-        <p className="notice calm">🔒 Opens when the steps before it are done.</p>
+        <p className="notice calm with-icon">{ui ? <Lock size={15} aria-hidden="true" /> : "🔒"} Opens when the steps before it are done.</p>
       ) : step.mustLearn ? (
         <>
           <p className="notice calm">You didn't pass the test on this one yet. Learn it properly, and then the next topic opens.</p>
           <button className="btn" onClick={() => go(topicThread(step.n, k, "learn"))}>
-            📘 Learn it
+            {ui ? <BookOpen size={17} aria-hidden="true" /> : "📘"} Learn it
           </button>
         </>
       ) : (
@@ -214,7 +239,31 @@ export function TopicHeader({
   const key = `${n}.${k}`;
   const me = statuses.find((s) => s.key === key);
   const next = statuses.find((s) => s.open);
+  const ui = useUi();
   const label = { learn: "📘 Learn", revise: "🔁 Revise and test", know: "✅ Test" }[v];
+  const Icon = { learn: BookOpen, revise: RotateCcw, know: CircleCheck }[v];
+  const way = { learn: "Learn", revise: "Revise and test", know: "Test" }[v];
+  const nextName = next ? (next.kind === "build" ? (next.capstone ? "the capstone" : "the hands-on build") : next.title) : "";
+  if (ui) {
+    return (
+      <div className="topic-head">
+        <h2>{me?.title}</h2>
+        <p className="fine step-pos with-icon">
+          <Icon size={15} aria-hidden="true" /> {way} · Milestone {n}, topic {k}
+        </p>
+        {v !== "learn" && !me?.done && (
+          <button className="link" onClick={() => go(topicThread(n, k, "learn"))}>
+            Not sure after all? Switch to Learn
+          </button>
+        )}
+        {me?.done && next && (
+          <button className="notice calm next-step with-icon" onClick={() => onNext(next.key)}>
+            <Check size={16} aria-hidden="true" /> Topic done. Next: <b>{nextName}</b>
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="topic-head">
       <p className="kicker">
@@ -228,7 +277,7 @@ export function TopicHeader({
       )}
       {me?.done && next && (
         <button className="notice calm next-step" onClick={() => onNext(next.key)}>
-          ✓ Topic done. Next: <b>{next.kind === "build" ? (next.capstone ? "the capstone" : "the hands-on build") : next.title}</b> →
+          ✓ Topic done. Next: <b>{nextName}</b> →
         </button>
       )}
     </div>

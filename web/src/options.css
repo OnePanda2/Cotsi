@@ -1035,3 +1035,507 @@
 .ov-anchor svg {
   vertical-align: -2px;
 }
+
+/* ================= welcome, new lesson, CV upload and the job page ================= */
+
+.btn.wide {
+  width: 100%;
+  justify-content: center;
+}
+.with-icon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.with-icon > svg {
+  flex: none;
+}
+.step-card h2 svg {
+  vertical-align: -2px;
+  color: var(--accent-text);
+}
+.syl-icon svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* one big choice: icon, name, one line, arrow */
+.choice-list {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .choice-list.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: radial-gradient(120% 160% at 0% 0%, var(--accent-soft), transparent 55%), var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.choice-row:hover {
+  border-color: var(--accent);
+}
+.choice-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.choice-row .kind-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.choice-row .grow {
+  gap: 4px;
+}
+.choice-row b {
+  font: 400 1.3rem / 1.2 var(--serif);
+}
+.choice-row small {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.step-dots {
+  display: flex;
+  gap: 6px;
+}
+.step-dots i {
+  width: 28px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--tint-3);
+}
+.step-dots i.on {
+  background: var(--accent);
+}
+
+/* welcome: two short steps */
+.welcome2 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 640px;
+  margin: 4px auto 0;
+}
+.welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.icon-space {
+  width: 40px;
+  height: 40px;
+}
+.welcome2 h1,
+.new2-head h1 {
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+}
+.welcome2 header .lede {
+  margin-top: 6px;
+}
+.lang-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.lang-row > span {
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.lang-row .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lang-row .segmented button {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.shows-pick label.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.lang-note {
+  margin: -10px 0 0;
+}
+.welcome-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 16px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--bg) 35%);
+}
+
+/* starting a topic, a book or a job path */
+.new2 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 680px;
+  margin: 4px auto 0;
+}
+.new2-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.new2-head .kind-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+.new2 > .lede {
+  margin: -8px 0 0;
+}
+.new2-ask {
+  display: grid;
+  gap: 12px;
+}
+.new2 input.big-input {
+  min-height: 60px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  font-size: 1.1rem;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.examples > span {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.examples .chip {
+  padding: 6px 12px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.examples .chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.new2-opts {
+  gap: 18px;
+}
+.new2-opts > .opt + * {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.opt {
+  display: grid;
+  gap: 10px;
+}
+.opt-label {
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.opt-hint {
+  margin-top: -2px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pills button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.pills button:hover {
+  border-color: var(--accent);
+}
+.pills button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pills button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.opt-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+p.opt-row {
+  align-items: flex-start;
+}
+p.opt-row > svg {
+  margin-top: 2px;
+}
+.opt-row .opt-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.opt-row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.new2 label.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.new2 .swap {
+  align-self: center;
+  margin-top: -8px;
+}
+.new2 .grid2 {
+  gap: 14px;
+}
+
+.drop2 {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 20px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 20px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  text-align: center;
+  cursor: pointer;
+}
+.drop2:hover {
+  border-color: var(--accent);
+}
+.drop2.has {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--good) 50%, transparent);
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+  color: var(--good-text);
+}
+.drop2 input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop2:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.drop2 b {
+  color: var(--text);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.drop2 small {
+  max-width: 38ch;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* market scan and the three roles */
+.job2 .scanrow .state svg {
+  display: block;
+}
+.profile2 summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profile2 summary > svg {
+  flex: none;
+  color: var(--muted);
+}
+.profile2 summary small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.profile2[open] summary {
+  margin-bottom: 12px;
+}
+.profile2 > p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: 0.92rem;
+}
+.role2 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.role2.top-pick {
+  border-color: var(--accent);
+  box-shadow: 0 20px 60px -34px rgba(106, 86, 232, 0.8);
+}
+.role2 h2 {
+  margin: 0;
+  font: 400 1.6rem / 1.15 var(--serif);
+}
+.role-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -6px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint-2);
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.tag.top-pick {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.role2 > p {
+  margin: 0;
+  color: var(--text-2);
+}
+.role-skills {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .role-skills {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.role-skills h3 {
+  margin: 0 0 8px;
+  font: 600 0.88rem / 1.3 var(--sans);
+  color: var(--text);
+}
+.chip.have {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  color: var(--good-text);
+}
+.chip.gap {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent-text);
+}
+.role-why summary {
+  color: var(--link);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.role-why[open] {
+  display: grid;
+  gap: 10px;
+}
+.role-why p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.92rem;
+}
+.role2 .btn {
+  align-self: flex-start;
+}
+
+/* the job page: three tabs with icons, kept in view under the title bar */
+.job-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -16px 16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.track-c .job-tabs {
+  position: sticky;
+  top: 61px;
+  z-index: 29;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+.job-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.job-tabs button:hover {
+  color: var(--text);
+}
+.job-tabs button.on {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.job-tabs button.on svg {
+  color: var(--accent-text);
+}
+.job-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* light theme fixes for these pages */
+:root[data-ui="c"][data-theme="light"] .chip.working {
+  color: var(--accent-text);
+}
+:root[data-ui="c"][data-theme="light"] .choice-row,
+:root[data-ui="c"][data-theme="light"] .pills button {
+  background-color: #fff;
+}

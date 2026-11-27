@@ -9,7 +9,7 @@ import { DREAMS, dreamInfo } from "../dreams";
 import { hasTopics, readinessPct } from "../syllabus";
 import type { DreamKind, Track } from "../types";
 import { reviewThread } from "./Home";
-import { ArrowLeft, Check, Download, Hammer, Info, ListTree, RotateCcw, Target, Trash2, Trophy } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Check, Download, GraduationCap, Hammer, Info, ListTree, PartyPopper, RotateCcw, Search, Sparkles, Target, Trash2, Trophy } from "lucide-react";
 import { Popover } from "../components/Popover";
 import { MoreMenu } from "../components/MoreMenu";
 import { type Ui, useUi } from "../ui";
@@ -148,7 +148,7 @@ function DreamProgress({ pct, count, unit }: { pct: number; count: string; unit:
 }
 
 /** Options: job-readiness as one slim line; the goal, the capstone and what it's for open on tap. */
-function GoalChip({ pct, count, outcome, capstone }: { pct: number; count: string; outcome: string; capstone: string }) {
+function GoalChip({ pct, count, outcome, capstone, role }: { pct: number; count: string; outcome: string; capstone: string; role?: string }) {
   return (
     <div className="goal-line">
       <b>{pct}% job-ready</b>
@@ -158,6 +158,11 @@ function GoalChip({ pct, count, outcome, capstone }: { pct: number; count: strin
       <small>{count}</small>
       <Popover className="goal-pop" label="Your goal and what it's for" trigger={<Info size={18} aria-hidden="true" />}>
         <b className="pop-title">Your goal</b>
+        {role && (
+          <p className="pop-text">
+            <BriefcaseBusiness size={15} aria-hidden="true" /> {role}
+          </p>
+        )}
         <p className="pop-text">
           <Target size={15} aria-hidden="true" /> {outcome}
         </p>
@@ -171,6 +176,8 @@ function GoalChip({ pct, count, outcome, capstone }: { pct: number; count: strin
     </div>
   );
 }
+
+const SYLLABUS_EVENT = "cotsi:open-syllabus";
 
 type Nav = {
   thread: string;
@@ -192,24 +199,38 @@ function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
     setOpen(false);
     setStep(key);
   };
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(SYLLABUS_EVENT, on);
+    return () => window.removeEventListener(SYLLABUS_EVENT, on);
+  }, []);
   const shown = statuses.find((s) => s.key === step) ?? statuses.find((s) => s.open);
   const current = topic ? `${topic.n}.${topic.k}` : build ? `${build[1]}.build` : (shown?.key ?? "");
   const done = statuses.filter((s) => s.done).length;
   return (
     <>
       <SyllabusPanel track={track} open={open} current={current} onPick={pick} onClose={() => setOpen(false)} />
-      <div className="syl-bar">
-        {thread !== "plan" || step ? (
+      {ui && (thread !== "plan" || step) && (
+        <div className="syl-bar">
           <button className="link back" onClick={() => setThread("plan")}>
             ← Your next step
           </button>
-        ) : (
-          <span />
-        )}
-        <button className="btn ghost small syl-open" onClick={() => setOpen(true)}>
-          {ui ? <ListTree size={16} aria-hidden="true" /> : "📋"} Full syllabus
-        </button>
-      </div>
+        </div>
+      )}
+      {!ui && (
+        <div className="syl-bar">
+          {thread !== "plan" || step ? (
+            <button className="link back" onClick={() => setThread("plan")}>
+              ← Your next step
+            </button>
+          ) : (
+            <span />
+          )}
+          <button className="btn ghost small syl-open" onClick={() => setOpen(true)}>
+            📋 Full syllabus
+          </button>
+        </div>
+      )}
       {thread === "plan" && (
         <section className="roadmap">
           {ui ? (
@@ -218,6 +239,7 @@ function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
               count={`${done} of ${statuses.length} steps`}
               outcome={roadmap.outcome}
               capstone={roadmap.capstone}
+              role={track.job?.role.one_liner}
             />
           ) : (
             <>
@@ -231,7 +253,7 @@ function SyllabusPath({ track, nav }: { track: Track; nav: Nav }) {
             <StepCard track={track} step={shown} go={setThread} />
           ) : (
             <section className="card step-card">
-              <h2>🎉 Syllabus done</h2>
+              <h2>{ui ? <PartyPopper size={22} aria-hidden="true" /> : "🎉"} Syllabus done</h2>
               <p className="fine">Every topic and build is finished. Head to "Find jobs" to look for openings.</p>
             </section>
           )}
@@ -251,24 +273,29 @@ function MilestoneList({ track, setThread }: { track: Track; setThread: (t: stri
   const roadmap = track.state.roadmap!;
   const done = new Set(track.job?.milestonesDone ?? []);
   const next = roadmap.milestones.find((m) => !done.has(m.n));
+  const ui = useUi();
+  const pct = readinessPct(roadmap.milestones, track.job ?? {});
+  const count = `${done.size} of ${roadmap.milestones.length} milestones`;
   return (
     <section className="roadmap">
-      <p className="fine">
-        🎯 {roadmap.outcome} · 🏆 {roadmap.capstone}
-      </p>
-      <DreamProgress
-        pct={readinessPct(roadmap.milestones, track.job ?? {})}
-        count={`${done.size} of ${roadmap.milestones.length} milestones`}
-        unit="milestone"
-      />
+      {ui ? (
+        <GoalChip pct={pct} count={count} outcome={roadmap.outcome} capstone={roadmap.capstone} role={track.job?.role.one_liner} />
+      ) : (
+        <>
+          <p className="fine">
+            🎯 {roadmap.outcome} · 🏆 {roadmap.capstone}
+          </p>
+          <DreamProgress pct={pct} count={count} unit="milestone" />
+        </>
+      )}
       <ol className="milestones">
         {roadmap.milestones.map((m) => (
           <li key={m.n}>
             <button className={`card row ${done.has(m.n) ? "done" : next?.n === m.n ? "next" : ""}`} onClick={() => setThread(`m${m.n}`)}>
-              <span className="num">{done.has(m.n) ? "✓" : m.n}</span>
+              <span className="num">{done.has(m.n) ? (ui ? <Check size={15} aria-hidden="true" /> : "✓") : m.n}</span>
               <span className="grow">
                 <b>
-                  {m.boss && "⚔️ "}
+                  {m.boss && !ui && "⚔️ "}
                   {m.title}
                 </b>
                 <small>
@@ -437,19 +464,35 @@ function JobPath({ track, nav }: { track: Track; nav: Nav }) {
   const tab = thread === "hunt" ? "hunt" : thread === "edge" ? "edge" : "learn";
   const pct = roadmap ? readinessPct(roadmap.milestones, track.job ?? {}) : 0;
   const syllabus = Boolean(roadmap && hasTopics(roadmap.milestones));
+  const ui = useUi();
+  const TABS = [
+    { id: "learn", label: "Learn", Icon: GraduationCap },
+    { id: "hunt", label: "Find jobs", Icon: Search },
+    { id: "edge", label: "Your edge", Icon: Sparkles },
+  ];
   return (
     <>
-      <div className="tabs" role="tablist">
-        {[
-          ["learn", "1 · Learn"],
-          ["hunt", "2 · Find jobs"],
-          ["edge", "3 · Your edge"],
-        ].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setThread(id === "learn" ? "plan" : id)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {ui ? (
+        <nav className="job-tabs" role="tablist" aria-label="Your job path">
+          {TABS.map(({ id, label, Icon }) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setThread(id === "learn" ? "plan" : id)}>
+              <Icon size={17} aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </nav>
+      ) : (
+        <div className="tabs" role="tablist">
+          {[
+            ["learn", "1 · Learn"],
+            ["hunt", "2 · Find jobs"],
+            ["edge", "3 · Your edge"],
+          ].map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setThread(id === "learn" ? "plan" : id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {tab === "learn" && syllabus && <SyllabusPath track={track} nav={nav} />}
       {tab === "learn" && !syllabus && roadmap && thread === "plan" && <MilestoneList track={track} setThread={setThread} />}
@@ -540,8 +583,13 @@ export function TrackPage() {
           <Link className="icon-btn" to="/" aria-label="Back to home" title="Home">
             <ArrowLeft size={20} aria-hidden="true" />
           </Link>
-          {ui === "c" && track && !isJob && <span className="th-title">{track.title}</span>}
+          {ui === "c" && track && <span className="th-title">{track.title}</span>}
           <span className="th-actions">
+            {isJob && track?.state.roadmap && hasTopics(track.state.roadmap.milestones) && (
+              <button className="icon-btn syl-open" onClick={() => window.dispatchEvent(new Event(SYLLABUS_EVENT))} aria-label="Full syllabus" title="Full syllabus">
+                <ListTree size={19} aria-hidden="true" />
+              </button>
+            )}
             {due && (
               <Link className="head-pill warn" to={`/t/${id}?thread=${reviewThread(me!.today)}`} title="A review is due: a 5-minute quiz">
                 <RotateCcw size={15} aria-hidden="true" /> Review
@@ -564,8 +612,8 @@ export function TrackPage() {
       )}
       {track && (
         <>
-          {!(ui === "c" && !isJob) && <h1>{track.title}</h1>}
-          {isJob && <p className="lede small">{track.job!.role.one_liner}</p>}
+          {!ui && <h1>{track.title}</h1>}
+          {isJob && !ui && <p className="lede small">{track.job!.role.one_liner}</p>}
           {!isJob && !outline && thread === "main" && <MapBar track={track} />}
           {!isJob && <TopicPath track={track} thread={thread} setThread={setThread} onTrack={onTrack} ui={ui} />}
           {isJob && <JobPath track={track} nav={{ thread, setThread, step, setStep }} />}

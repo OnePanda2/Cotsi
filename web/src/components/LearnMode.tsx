@@ -1,8 +1,11 @@
+import { ArrowLeft, BookOpen, Headphones } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import { reader } from "../speech";
 import type { Prefs } from "../types";
+import { useUi } from "../ui";
+import { ChoiceRow, StepDots } from "./Choice";
 import { useVoicesOn, VoicePicker, VoicesSoon } from "./Voice";
 
 export const SHOW_IDEAS = ["Friends", "The Office", "Harry Potter", "Marvel's Avengers", "3 Idiots", "Taarak Mehta Ka Ooltah Chashmah"];
@@ -74,7 +77,7 @@ export function LanguagePicker({ prefs, onChange }: { prefs: Prefs; onChange: (p
  * Asked once after sign-up (and once for people who joined before it existed):
  * reading lessons with characters, or listening to them read aloud.
  */
-function ChooseMode() {
+function ChooseModeOld() {
   const { me, reload } = useMe();
   const [prefs, setPrefs] = useState<Prefs>(me!.prefs);
   const [step, setStep] = useState<"mode" | "read" | "listen">("mode");
@@ -180,9 +183,118 @@ function ChooseMode() {
   );
 }
 
+/** The new design: two steps, one big choice each, with the language as a small row on top. */
+function ChooseMode() {
+  const { me, reload } = useMe();
+  const [prefs, setPrefs] = useState<Prefs>(me!.prefs);
+  const [step, setStep] = useState<"mode" | "read" | "listen">("mode");
+  const VOICES_ON = useVoicesOn();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const save = async (next: Prefs) => {
+    setBusy(true);
+    setNote("");
+    try {
+      reader.stop();
+      await api("PUT", "/prefs", next);
+      await reload();
+    } catch (err) {
+      setNote(err instanceof ApiError ? err.message : "Couldn't save that. Please try again.");
+      setBusy(false);
+    }
+  };
+  const back = () => {
+    reader.stop();
+    setStep("mode");
+  };
+  const ready = step !== "read" || prefs.style === "plain" || Boolean(prefs.shows?.trim());
+
+  return (
+    <div className="welcome2">
+      <div className="welcome-top">
+        {step === "mode" ? (
+          <span className="icon-space" />
+        ) : (
+          <button className="icon-btn" onClick={back} aria-label="Back">
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+        )}
+        <StepDots at={step === "mode" ? 1 : 2} of={2} />
+        <span className="icon-space" />
+      </div>
+
+      {step === "mode" && (
+        <>
+          <header>
+            <h1>How do you like to learn?</h1>
+            <p className="lede small">You can change this any time in Settings.</p>
+          </header>
+          <div className="lang-row">
+            <span>Teach me in</span>
+            <LanguagePicker prefs={prefs} onChange={setPrefs} />
+          </div>
+          {prefs.lang && <p className="fine lang-note">Technical words stay in English, as they're used at work.</p>}
+          <div className="choice-list two">
+            <ChoiceRow Icon={BookOpen} title="Reading" line="Read your lessons, with scenes starring characters from shows you love." onClick={() => setStep("read")} />
+            <ChoiceRow
+              Icon={Headphones}
+              title="Listening"
+              line={
+                VOICES_ON
+                  ? "Cotsi reads lessons aloud in a voice you choose. Play a calm game while you listen."
+                  : "Plain lessons with a calm game alongside. Read-aloud voices are coming soon."
+              }
+              onClick={() => setStep("listen")}
+            />
+          </div>
+        </>
+      )}
+
+      {step === "read" && (
+        <>
+          <header>
+            <h1>Who should star in your lessons?</h1>
+            <p className="lede small">Cotsi explains ideas through characters you already know. Pick one or more, or type your own.</p>
+          </header>
+          <ShowsPicker prefs={prefs} onChange={setPrefs} />
+        </>
+      )}
+
+      {step === "listen" &&
+        (VOICES_ON ? (
+          <>
+            <header>
+              <h1>Choose your voice</h1>
+              <p className="lede small">Tap play to hear each one.</p>
+            </header>
+            <VoicePicker voice={prefs.voice} rate={prefs.rate} lang={prefs.lang ?? ""} onChange={(v) => setPrefs({ ...prefs, ...v })} />
+          </>
+        ) : (
+          <>
+            <header>
+              <h1>Listening mode</h1>
+              <p className="lede small">Plain lessons with no characters, and a calm game to play alongside.</p>
+            </header>
+            <VoicesSoon />
+          </>
+        ))}
+
+      {step !== "mode" && (
+        <div className="welcome-foot">
+          {note && <div className="notice error">{note}</div>}
+          <button className="btn wide" disabled={busy || !ready} onClick={() => void save({ ...prefs, mode: step })}>
+            {busy ? "Saving…" : "Start learning"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Signed-in pages wait until the learner has said whether they read or listen. */
 export function LearnModeGate({ children }: { children: ReactNode }) {
   const { me } = useMe();
-  if (me && !me.prefs.mode) return <ChooseMode />;
+  const ui = useUi();
+  if (me && !me.prefs.mode) return ui ? <ChooseMode /> : <ChooseModeOld />;
   return <>{children}</>;
 }
