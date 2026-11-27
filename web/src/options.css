@@ -1910,3 +1910,12 @@ p.opt-row > svg {
 .side-list a {
   min-width: 0;
 }
+/* Small phones (under 375px): the logo without the word, so New and Settings fit */
+@media (max-width: 374px) {
+  :root[data-ui="c"] .top .brand .lockup {
+    display: none;
+  }
+  .top-actions {
+    gap: 6px;
+  }
+}
