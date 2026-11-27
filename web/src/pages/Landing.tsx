@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { rememberNext } from "../App";
 import { useAuth } from "../auth";
+import { KindIcon, type Kind } from "../components/Kinds";
 import { config } from "../config";
+import { useUi } from "../ui";
 
 export const SECTIONS = [
   {
@@ -46,6 +48,7 @@ function GoogleButton({ onClick, label }: { onClick: () => void; label: string }
 
 export function Landing() {
   const { signIn } = useAuth();
+  const ui = useUi();
   const start = (to?: string) => {
     if (to) rememberNext(to);
     void signIn();
@@ -73,9 +76,13 @@ export function Landing() {
       <section className="sections" aria-label="What you can do">
         {SECTIONS.map((s) => (
           <button className="card section" key={s.kind} onClick={() => start(s.to)}>
-            <span className="icon" aria-hidden="true">
-              {s.icon}
-            </span>
+            {ui ? (
+              <KindIcon kind={s.kind as Kind} size={22} />
+            ) : (
+              <span className="icon" aria-hidden="true">
+                {s.icon}
+              </span>
+            )}
             <h2>{s.title}</h2>
             <p>{s.text}</p>
             <span className="go">{s.cta} →</span>

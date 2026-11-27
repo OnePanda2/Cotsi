@@ -585,7 +585,7 @@ export function TrackPage() {
           </Link>
           {ui === "c" && track && <span className="th-title">{track.title}</span>}
           <span className="th-actions">
-            {isJob && track?.state.roadmap && hasTopics(track.state.roadmap.milestones) && (
+            {isJob && thread !== "hunt" && thread !== "edge" && track?.state.roadmap && hasTopics(track.state.roadmap.milestones) && (
               <button className="icon-btn syl-open" onClick={() => window.dispatchEvent(new Event(SYLLABUS_EVENT))} aria-label="Full syllabus" title="Full syllabus">
                 <ListTree size={19} aria-hidden="true" />
               </button>

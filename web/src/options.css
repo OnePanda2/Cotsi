@@ -1539,3 +1539,79 @@ p.opt-row > svg {
 :root[data-ui="c"][data-theme="light"] .pills button {
   background-color: #fff;
 }
+
+/* "New lesson" in the left panel, so it's there on every page (wide screens have no top bar) */
+.side-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.side-new:hover {
+  background: var(--tint-2);
+  color: var(--text);
+}
+.side-new svg {
+  color: var(--accent-text);
+}
+.side-new:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* light theme: base styles that were written for dark */
+:root[data-ui="c"][data-theme="light"] .notice.next-step {
+  border-color: rgba(21, 128, 61, 0.35);
+  background: rgba(21, 128, 61, 0.07);
+  color: var(--good-text);
+}
+:root[data-ui="c"][data-theme="light"] .notice.launching {
+  color: var(--text);
+}
+:root[data-ui="c"][data-theme="light"] .syl-milestone li.locked button {
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+:root[data-ui="c"][data-theme="light"] .vt-error {
+  color: var(--bad-text);
+}
+
+/* light theme: the read-aloud bar */
+:root[data-ui="c"][data-theme="light"] .listen-bar button {
+  background: #fff;
+}
+:root[data-ui="c"][data-theme="light"] .listen-bar .listen-main,
+:root[data-ui="c"][data-theme="light"] .listen-bar .listen-ctl.main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+:root[data-ui="c"][data-theme="light"] .composer:has(.listen-bar) {
+  background: linear-gradient(180deg, rgba(247, 246, 252, 0), var(--bg) 12%);
+}
+
+/* bigger tap targets on phones */
+@media (max-width: 600px) {
+  .shows-pick .chip {
+    min-height: 38px;
+    padding: 8px 14px;
+  }
+  .read-this {
+    min-height: 34px;
+  }
+}
+/* light theme: the word being read aloud stays dark on a stronger yellow */
+:root[data-ui="c"][data-theme="light"] ::highlight(cotsi-word) {
+  background-color: rgba(245, 158, 11, 0.45);
+  color: var(--text);
+}
+:root[data-ui="c"][data-theme="light"] ::highlight(cotsi-sentence) {
+  background-color: rgba(106, 86, 232, 0.16);
+}

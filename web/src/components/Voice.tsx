@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, Pause, Play, SkipBack, SkipForward, Square, Volume2 } from "lucide-react";
 import { useUi } from "../ui";
 import { api, ApiError } from "../api";
 import { useMe } from "../App";
@@ -147,12 +147,12 @@ export function ListenBar({
         <span className="listen-soon">🎧 Natural voices coming soon</span>
       ) : !active ? (
         <button type="button" className="listen-main" onClick={onReadLast} disabled={!canReadLast}>
-          🔊 <span>{s.error ? "Try reading again" : "Read the last reply"}</span>
+          {ui ? <Volume2 size={17} aria-hidden="true" /> : "🔊"} <span>{s.error ? "Try reading again" : "Read the last reply"}</span>
         </button>
       ) : (
         <div className="listen-controls">
           <button type="button" className="listen-ctl" onClick={() => reader.prev()} aria-label="Back one sentence" title="Back one sentence">
-            ⏮
+            {ui ? <SkipBack size={17} aria-hidden="true" /> : "⏮"}
           </button>
           <button
             type="button"
@@ -161,13 +161,13 @@ export function ListenBar({
             disabled={s.status === "loading"}
             aria-label={speaking ? "Pause" : "Play"}
           >
-            {s.status === "loading" ? "…" : speaking ? "⏸" : "▶"}
+            {s.status === "loading" ? "…" : ui ? speaking ? <Pause size={19} aria-hidden="true" /> : <Play size={19} aria-hidden="true" /> : speaking ? "⏸" : "▶"}
           </button>
           <button type="button" className="listen-ctl" onClick={() => reader.next()} aria-label="Next sentence" title="Next sentence">
-            ⏭
+            {ui ? <SkipForward size={17} aria-hidden="true" /> : "⏭"}
           </button>
           <button type="button" className="listen-ctl" onClick={() => reader.stop()} aria-label="Stop reading" title="Stop">
-            ■
+            {ui ? <Square size={14} aria-hidden="true" /> : "■"}
           </button>
           {s.total ? (
             <span className="listen-pos">

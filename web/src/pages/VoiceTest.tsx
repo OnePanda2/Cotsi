@@ -8,8 +8,8 @@ type Lang = "hi" | "mr";
 type Gender = "female" | "male";
 
 const PROVIDERS: { id: Provider; name: string; note: string }[] = [
-  { id: "openai", name: "OpenAI", note: "What Cotsi uses now" },
-  { id: "sarvam", name: "Sarvam", note: "Indian company, built for Indian languages" },
+  { id: "openai", name: "OpenAI", note: "What Cotsi uses now for Hindi (not Marathi)" },
+  { id: "sarvam", name: "Sarvam", note: "Indian company, built for Indian languages. Cotsi's first choice for Marathi" },
   { id: "google", name: "Google", note: "Free for the first million characters a month" },
 ];
 const LANGS: { id: Lang; name: string }[] = [

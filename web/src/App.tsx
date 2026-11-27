@@ -103,7 +103,14 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`app${open ? " menu-open" : ""}${hidden ? " side-hidden" : ""}`}>
-      <Sidebar me={me} onHide={hide} />
+      <Sidebar
+        me={me}
+        onHide={hide}
+        onNew={() => {
+          setOpen(false);
+          setSheet(true);
+        }}
+      />
       <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />
       <div className="page">
         <header className="top">

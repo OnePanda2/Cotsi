@@ -4,7 +4,7 @@ import { api, ApiError } from "../api";
 import { useMe } from "../App";
 import logoUrl from "../assets/cotsi-logo.svg";
 import type { Me } from "../types";
-import { House, Settings } from "lucide-react";
+import { House, Plus, Settings } from "lucide-react";
 import { useUi } from "../ui";
 import { KindIcon } from "./Kinds";
 
@@ -31,7 +31,7 @@ function progress(t: Me["tracks"][number]): string {
 }
 
 /** The side panel: home, settings and every lesson, like a chat app's history. */
-export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
+export function Sidebar({ me, onHide, onNew }: { me: Me | null; onHide: () => void; onNew?: () => void }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { reload } = useMe();
@@ -68,6 +68,11 @@ export function Sidebar({ me, onHide }: { me: Me | null; onHide: () => void }) {
         <NavLink to="/" end>
           {ui ? <House size={20} aria-hidden="true" /> : <span aria-hidden="true">🏠</span>} Home
         </NavLink>
+        {ui && onNew && (
+          <button type="button" className="side-new" onClick={onNew}>
+            <Plus size={20} aria-hidden="true" /> New lesson
+          </button>
+        )}
         {!ui && (
           <NavLink to="/settings">
             <span aria-hidden="true">⚙️</span> Settings
